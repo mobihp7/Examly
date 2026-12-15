@@ -1,0 +1,432 @@
+
+<!DOCTYPE html>
+<html lang="{{ site_language }}" dir="{{ site_direction }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'ویرایش اطلاعات کاربری' if site_language == 'fa' else 'Edit Profile' }} - Examly</title>
+
+    <style>
+        @font-face {
+            font-family: "Vazirmatn";
+            src: url("{{ url_for('static', filename='fonts/Vazirmatn-Regular.woff2') }}") format("woff2");
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: "Vazirmatn";
+            src: url("{{ url_for('static', filename='fonts/Vazirmatn-Bold.woff2') }}") format("woff2");
+            font-weight: 700;
+            font-style: normal;
+        }
+
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f5f4fc;
+            color: #252747;
+        }
+
+        
+        html[lang="fa"] body {
+            font-family: "Vazirmatn", "Segoe UI", Arial, sans-serif;
+        }
+
+        html[lang="en"] body {
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+
+        header {
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            border-bottom: 2px solid #eceaf7;
+            margin: 0 -35px 35px;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            color: #6558c8;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .header-label {
+            font-size: 12px;
+            color: #777895;
+        }
+
+        .language-switch {
+            text-decoration: none;
+            color: #6558c8;
+            background: #eeeaff;
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .language-switch:hover {
+            background: #e2ddff;
+        }
+
+        main {
+            max-width: 750px;
+            margin: 45px auto;
+            padding: 0 24px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 32px;
+            border-radius: 20px;
+            border: 1px solid #ebe9f7;
+            box-shadow: 0 12px 35px rgba(52, 45, 110, 0.06);
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #777895;
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #dedbf0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            color: #252747;
+            background: white;
+            text-align: start;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #6558c8;
+            box-shadow: 0 0 0 3px rgba(101, 88, 200, 0.12);
+        }
+
+        .required {
+            color: #d14d72;
+        }
+
+        .error {
+            padding: 12px 14px;
+            margin-bottom: 22px;
+            border-radius: 10px;
+            background: #fff0f2;
+            color: #b42345;
+            font-size: 14px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            background: #6558c8;
+            color: white;
+        }
+
+        .button:hover {
+            background: #5145ad;
+        }
+
+        .secondary {
+            background: #eeeaff;
+            color: #5145ad;
+        }
+
+        .secondary:hover {
+            background: #e2ddff;
+        }
+
+        html[lang="fa"] input[type="email"],
+        html[lang="fa"] input[name="username"] {
+            direction: ltr;
+            text-align: right;
+        }
+
+        html[lang="en"] input[type="email"],
+        html[lang="en"] input[name="username"] {
+            direction: ltr;
+            text-align: left;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                margin-top: 28px;
+                padding: 0 18px;
+            }
+
+            .form-card {
+                padding: 24px;
+            }
+
+            header {
+                padding: 18px 6%;
+                margin-bottom: 25px;
+            }
+
+            .header-actions {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header dir="ltr">
+        <div class="logo">✦ Examly</div>
+
+        <div class="header-actions">
+            <div class="header-label" dir="{{ site_direction }}">
+                {% if user.role == "student" %}
+                    {{ 'فضای کاری دانشجو' if site_language == 'fa' else 'STUDENT WORKSPACE' }}
+                {% else %}
+                    {{ 'فضای کاری استاد' if site_language == 'fa' else 'TEACHER WORKSPACE' }}
+                {% endif %}
+            </div>
+
+            <a class="language-switch"
+               href="{{ url_for('set_language', language='en' if site_language == 'fa' else 'fa') }}">
+                {{ 'English' if site_language == 'fa' else 'فارسی' }}
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <section class="form-card">
+
+            <h1>
+                {{ 'ویرایش اطلاعات کاربری' if site_language == 'fa' else 'Edit Profile' }}
+            </h1>
+
+            <p class="subtitle">
+                {% if site_language == 'fa' %}
+                    اطلاعات حساب کاربری خود را در قسمت‌های زیر ویرایش کنید.
+                    فیلدهای دارای <span class="required">*</span> الزامی هستند.
+                {% else %}
+                    Update your account information below.
+                    Fields marked with <span class="required">*</span> are required.
+                {% endif %}
+            </p>
+
+            {% if error %}
+                <div class="error">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST">
+
+                <div class="form-group">
+                    <label for="first_name">
+                        {{ 'نام' if site_language == 'fa' else 'First Name' }}
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="first_name"
+                        name="first_name"
+                        value="{{ request.form.get('first_name', user.first_name or '') }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="last_name">
+                        {{ 'نام خانوادگی' if site_language == 'fa' else 'Last Name' }}
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="last_name"
+                        name="last_name"
+                        value="{{ request.form.get('last_name', user.last_name or '') }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="username">
+                        {{ 'نام کاربری' if site_language == 'fa' else 'Username' }}
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        value="{{ request.form.get('username', user.username or '') }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">
+                        {{ 'ایمیل' if site_language == 'fa' else 'Email' }}
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="{{ request.form.get('email', user.email or '') }}"
+                        required
+                    >
+                </div>
+
+                {% if user.role == "student" %}
+
+                    <div class="form-group">
+                        <label for="field_of_study">
+                            {{ 'رشته تحصیلی (اختیاری)' if site_language == 'fa' else 'Field of Study (Optional)' }}
+                        </label>
+
+                        <input
+                            type="text"
+                            id="field_of_study"
+                            name="field_of_study"
+                            value="{{ request.form.get('field_of_study', user.field_of_study or '') }}"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="education_level">
+                            {{ 'مقطع تحصیلی' if site_language == 'fa' else 'Education Level' }}
+                            <span class="required">*</span>
+                        </label>
+
+                        <select id="education_level" name="education_level" required>
+                            <option value="">
+                                {{ 'مقطع تحصیلی خود را انتخاب کنید' if site_language == 'fa' else 'Select your education level' }}
+                            </option>
+
+                            {% for level in [
+                                "High School",
+                                "Associate Degree",
+                                "Bachelor's Degree",
+                                "Master's Degree",
+                                "Doctoral Degree",
+                                "Other"
+                            ] %}
+
+                                {% if site_language == 'fa' %}
+                                    {% set translated_level = {
+                                        "High School": "دبیرستان",
+                                        "Associate Degree": "کاردانی",
+                                        "Bachelor's Degree": "کارشناسی",
+                                        "Master's Degree": "کارشناسی ارشد",
+                                        "Doctoral Degree": "دکتری",
+                                        "Other": "سایر"
+                                    }[level] %}
+                                {% else %}
+                                    {% set translated_level = level %}
+                                {% endif %}
+
+                                <option
+                                    value="{{ level }}"
+                                    {% if request.form.get('education_level', user.education_level or '') == level %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ translated_level }}
+                                </option>
+
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                {% else %}
+
+                    <div class="form-group">
+                        <label for="specialty">
+                            {{ 'تخصص / حوزه تدریس' if site_language == 'fa' else 'Specialty / Subject Area' }}
+                            <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="specialty"
+                            name="specialty"
+                            value="{{ request.form.get('specialty', user.specialty or '') }}"
+                            required
+                        >
+                    </div>
+
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="university">
+                        {{ 'دانشگاه (اختیاری)' if site_language == 'fa' else 'University (Optional)' }}
+                    </label>
+
+                    <input
+                        type="text"
+                        id="university"
+                        name="university"
+                        value="{{ request.form.get('university', user.university or '') }}"
+                    >
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="button">
+                        {{ 'ذخیره تغییرات' if site_language == 'fa' else 'Save Changes' }}
+                    </button>
+
+                    <a href="{{ url_for('user_information') }}" class="button secondary">
+                        {{ 'انصراف' if site_language == 'fa' else 'Cancel' }}
+                    </a>
+                </div>
+
+            </form>
+        </section>
+    </main>
+</body>
+</html>

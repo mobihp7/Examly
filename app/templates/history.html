@@ -1,0 +1,340 @@
+
+<!DOCTYPE html>
+<html lang="{{ site_language }}" dir="{{ site_direction }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {{ 'تاریخچه آزمون‌ها | Examly' if site_language == 'fa' else 'Exam History | Examly' }}
+    </title>
+
+    <style>
+        @font-face {
+            font-family: "Vazirmatn";
+            src: url("{{ url_for('static', filename='fonts/Vazirmatn-Regular.woff2') }}") format("woff2");
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: "Vazirmatn";
+            src: url("{{ url_for('static', filename='fonts/Vazirmatn-Bold.woff2') }}") format("woff2");
+            font-weight: 700;
+            font-style: normal;
+        }
+
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0 35px 35px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f5f4fc;
+            color: #252747;
+            min-height: 100vh;
+        }
+
+        
+        html[lang="fa"] body {
+            font-family: "Vazirmatn", "Segoe UI", Arial, sans-serif;
+        }
+
+        html[lang="en"] body {
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+
+        /* Header */
+
+        header {
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            border-bottom: 2px solid #eceaf7;
+            margin: 0 -35px;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            color: #6558c8;
+            text-decoration: none;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .header-label {
+            font-size: 13px;
+            color: #777895;
+        }
+
+        .language-switch {
+            padding: 8px 16px;
+            border: 1px solid #dedaf5;
+            border-radius: 8px;
+            background: white;
+            color: #6558c8;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .language-switch:hover {
+            background: #f5f4fc;
+        }
+
+        /* Main Content */
+
+        main {
+            max-width: 1100px;
+            margin: 35px auto 0;
+        }
+
+        .history-card {
+            background: white;
+            padding: 32px;
+            border-radius: 20px;
+            border: 1px solid #ebe9f7;
+            box-shadow: 0 12px 35px rgba(52, 45, 110, 0.06);
+        }
+
+        h1 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 28px;
+            color: #6558c8;
+        }
+
+        .subtitle {
+            color: #777895;
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        /* Table */
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            text-align: center;
+        }
+
+        th,
+        td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #eceaf7;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: #eeeaff;
+            color: #5145ad;
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background-color: #faf9ff;
+        }
+
+        .empty-message {
+            padding: 20px;
+            background-color: #f8f7ff;
+            border-radius: 10px;
+            color: #777895;
+            text-align: center;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 24px;
+            color: #6558c8;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 600px) {
+            body {
+                padding: 0 16px 20px;
+            }
+
+            header {
+                padding: 18px 22px;
+                margin: 0 -16px;
+            }
+
+            .logo {
+                font-size: 21px;
+            }
+
+            .header-label {
+                font-size: 11px;
+            }
+
+            .header-actions {
+                gap: 8px;
+            }
+
+            .language-switch {
+                padding: 7px 10px;
+                font-size: 12px;
+            }
+
+            main {
+                margin-top: 24px;
+            }
+
+            .history-card {
+                padding: 22px 16px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            th,
+            td {
+                padding: 12px 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+
+    <header dir="ltr">
+
+        <div class="logo">✦ Examly</div>
+
+        <div class="header-actions">
+
+            <div class="header-label" dir="{{ site_direction }}">
+                {{ 'فضای کاری دانشجو' if site_language == 'fa' else 'STUDENT WORKSPACE' }}
+            </div>
+
+            <a class="language-switch"
+               href="{{ url_for('set_language', language='en' if site_language == 'fa' else 'fa') }}">
+                {{ 'English' if site_language == 'fa' else 'فارسی' }}
+            </a>
+
+        </div>
+
+    </header>
+
+    <main>
+
+        <section class="history-card">
+
+            <h1>
+                {{ 'تاریخچه آزمون‌ها' if site_language == 'fa' else 'Exam History' }}
+            </h1>
+
+            <p class="subtitle">
+                {% if site_language == 'fa' %}
+                    نتایج آزمون‌های قبلی خود را مرور کنید و روند پیشرفتتان را دنبال کنید.
+                {% else %}
+                    Review your previous exam results and track your progress.
+                {% endif %}
+            </p>
+
+            {% if results %}
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>{{ 'نام آزمون' if site_language == 'fa' else 'Exam Name' }}</th>
+                                <th>{{ 'تاریخ' if site_language == 'fa' else 'Date' }}</th>
+                                <th>{{ 'نمره' if site_language == 'fa' else 'Score' }}</th>
+                                <th>{{ 'پاسخ‌های اشتباه' if site_language == 'fa' else 'Incorrect' }}</th>
+                                <th>{{ 'بدون پاسخ' if site_language == 'fa' else 'Unanswered' }}</th>
+                                <th>{{ 'درصد' if site_language == 'fa' else 'Percentage' }}</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in results %}
+
+                                <tr>
+                                    <td>
+                                        {{ item["exam_title"] or ('آزمون نامشخص' if site_language == 'fa' else 'Unknown Exam') }}
+                                    </td>
+
+                                    <td dir="ltr">
+                                        <div>{{ item["created_at"].strftime("%Y-%m-%d") }}</div>
+                                        <div style="margin-top: 5px; color: #777895; font-size: 12px;">
+                                            {{ item["created_at"].strftime("%H:%M") }}
+                                        </div>
+                                    </td>
+
+                                    <td dir="ltr">
+                                        {{ item["score"] }} / {{ item["total"] }}
+                                    </td>
+
+                                    <td>{{ item["incorrect"] }}</td>
+
+                                    <td>{{ item["unanswered"] }}</td>
+
+                                    <td dir="ltr">{{ item["percentage"] }}%</td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <p class="empty-message">
+                    {% if site_language == 'fa' %}
+                        هنوز نتیجه‌ای از آزمون‌های شما ثبت نشده است. پس از شرکت در یک آزمون، نتیجه آن اینجا نمایش داده می‌شود.
+                    {% else %}
+                        No exam results yet. Your results will appear here after you complete an exam.
+                    {% endif %}
+                </p>
+
+            {% endif %}
+
+            <a class="back-link" href="{{ url_for('student_dashboard') }}">
+                {{ '← بازگشت به داشبورد' if site_language == 'fa' else '← Back to Dashboard' }}
+            </a>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

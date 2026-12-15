@@ -1,0 +1,320 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {% if site_language == 'fa' %}آزمون‌های من | Examly{% else %}My Exams | Examly{% endif %}
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+
+    .tag {
+        color: #6558c8;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    h1 {
+        margin: 8px 0;
+        font-size: 30px;
+    }
+
+    .page-heading p,
+    .exam-card p,
+    .empty-state p {
+        color: #777895;
+        line-height: 1.7;
+    }
+
+    .create-button {
+        display: inline-block;
+        padding: 12px 18px;
+        border-radius: 10px;
+        background: #6558c8;
+        color: white;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .create-button:hover {
+        background: #5145ad;
+    }
+
+    .exam-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 20px;
+    }
+
+    .exam-card {
+        background: white;
+        padding: 24px;
+        border: 1px solid #ebe9f7;
+        border-radius: 16px;
+        box-shadow: 0 8px 25px rgba(52, 45, 110, 0.04);
+    }
+
+    .exam-card h2 {
+        font-size: 20px;
+        margin: 0 0 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .description {
+        min-height: 28px;
+        overflow-wrap: anywhere;
+    }
+
+    .details {
+        margin-top: 18px;
+        padding-top: 15px;
+        border-top: 1px solid #eeeaf8;
+    }
+
+    .details p {
+        margin: 8px 0;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .details strong {
+        color: #393653;
+    }
+
+    .exam-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid #eeeaf8;
+    }
+
+    .action-button {
+        flex: 1;
+        padding: 10px 12px;
+        border-radius: 8px;
+        text-align: center;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        font-family: inherit;
+    }
+
+    .edit-button {
+        background: #eeeafd;
+        color: #6558c8;
+    }
+
+    .edit-button:hover {
+        background: #e2ddfa;
+    }
+
+    .delete-button {
+        background: #fff0f0;
+        color: #d04444;
+    }
+
+    .delete-button:hover {
+        background: #ffe1e1;
+    }
+
+    .empty-state {
+        background: white;
+        border: 1px solid #ebe9f7;
+        border-radius: 16px;
+        padding: 35px 24px;
+        text-align: center;
+    }
+
+    .empty-state h2 {
+        margin: 0 0 10px;
+    }
+
+    .alert-message {
+        background: #fff4e5;
+        color: #9a6700;
+        border: 1px solid #ffe0ad;
+        border-radius: 10px;
+        padding: 13px 16px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    @media (max-width: 600px) {
+        .page-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        h1 {
+            font-size: 26px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert-message">
+                {% if message == 'exam_deleted' %}
+                    {% if site_language == 'fa' %}
+                        آزمون با موفقیت حذف شد.
+                    {% else %}
+                        Exam deleted successfully.
+                    {% endif %}
+
+                {% elif message == 'exam_delete_blocked' %}
+                    {% if site_language == 'fa' %}
+                        امکان حذف این آزمون وجود ندارد؛ زیرا حداقل یک دانشجو در آن شرکت کرده است. برای حفظ سوابق و نتایج دانشجویان، حذف آن مجاز نیست.
+                    {% else %}
+                        This exam cannot be deleted because a student has already taken it. To preserve student records and results, deletion is not allowed.
+                    {% endif %}
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+{% if request.args.get('edit_blocked') == '1' %}
+    <div class="alert-message">
+        {% if site_language == 'fa' %}
+            امکان ویرایش این آزمون وجود ندارد؛
+            زیرا حداقل یک دانشجو در آن شرکت کرده و نتیجه ثبت شده است.
+        {% else %}
+            This exam cannot be edited because at least
+            one student has already taken it and a result has been recorded.
+        {% endif %}
+    </div>
+{% endif %}
+
+<section class="page-heading">
+    <div>
+        
+
+        <h1>
+            {% if site_language == 'fa' %}آزمون‌های من{% else %}My Exams{% endif %}
+        </h1>
+
+        <p>
+            {% if site_language == 'fa' %}
+                آزمون‌هایی را که ساخته‌اید مشاهده و مدیریت کنید.
+            {% else %}
+                View and manage the exams you have created.
+            {% endif %}
+        </p>
+    </div>
+
+    <a class="create-button" href="{{ url_for('create_exam_page') }}">
+        {% if site_language == 'fa' %}+ ایجاد آزمون جدید{% else %}+ Create New Exam{% endif %}
+    </a>
+</section>
+
+{% if exams %}
+    <section class="exam-list">
+        {% for exam in exams %}
+            <article class="exam-card">
+                <h2>{{ exam.title }}</h2>
+
+                <p class="description">
+                    {{ exam.description or (
+                        "توضیحی ثبت نشده است." if site_language == 'fa'
+                        else "No description provided."
+                    ) }}
+                </p>
+
+                <div class="details">
+                    <p>
+                        <strong>
+                            {% if site_language == 'fa' %}تعداد سؤالات:{% else %}Questions:{% endif %}
+                        </strong>
+                        {{ exam.question_count }}
+                    </p>
+
+                    <p>
+                        <strong>
+                            {% if site_language == 'fa' %}مدت آزمون:{% else %}Duration:{% endif %}
+                        </strong>
+                        {% if site_language == 'fa' %}
+                            {{ exam.duration_minutes }} دقیقه
+                        {% else %}
+                            {{ exam.duration_minutes }} minutes
+                        {% endif %}
+                    </p>
+
+                    <p>
+                        <strong>
+                            {% if site_language == 'fa' %}دسته‌بندی:{% else %}Category:{% endif %}
+                        </strong>
+                        {{ exam.category or (
+                            "همه دسته‌بندی‌ها" if site_language == 'fa'
+                            else "All categories"
+                        ) }}
+                    </p>
+
+                    <p>
+                        <strong>
+                            {% if site_language == 'fa' %}سطح دشواری:{% else %}Difficulty:{% endif %}
+                        </strong>
+                        {{ exam.difficulty or (
+                            "همه سطوح" if site_language == 'fa'
+                            else "All levels"
+                        ) }}
+                    </p>
+                </div>
+
+                <div class="exam-actions">
+                    <a
+                        class="action-button edit-button"
+                        href="{{ url_for('edit_exam_page', exam_id=exam.id) }}"
+                    >
+                        {% if site_language == 'fa' %}ویرایش{% else %}Edit{% endif %}
+                    </a>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('delete_exam_page', exam_id=exam.id) }}"
+                        style="flex: 1;"
+                        onsubmit="return confirm('{% if site_language == 'fa' %}آیا از حذف این آزمون مطمئن هستید؟{% else %}Are you sure you want to delete this exam?{% endif %}');"
+                    >
+                        <button type="submit" class="action-button delete-button" style="width: 100%;">
+                            {% if site_language == 'fa' %}حذف{% else %}Delete{% endif %}
+                        </button>
+                    </form>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="empty-state">
+        <h2>
+            {% if site_language == 'fa' %}هنوز آزمونی ندارید{% else %}No exams yet{% endif %}
+        </h2>
+
+        <p>
+            {% if site_language == 'fa' %}
+                هنوز آزمونی ایجاد نکرده‌اید. اولین آزمون خود را بسازید تا اینجا نمایش داده شود.
+            {% else %}
+                You haven't created any exams.
+                Create your first exam to see it here.
+            {% endif %}
+        </p>
+    </section>
+{% endif %}
+{% endblock %}

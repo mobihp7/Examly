@@ -1,0 +1,583 @@
+
+<!DOCTYPE html>
+<html lang="{{ 'fa' if site_language == 'fa' else 'en' }}"
+      dir="{{ 'rtl' if site_language == 'fa' else 'ltr' }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {{ 'ثبت‌نام | Examly' if site_language == 'fa' else 'Register | Examly' }}
+    </title>
+
+    <style>
+        @font-face {
+            font-family: "Vazirmatn";
+            src: url("{{ url_for('static', filename='fonts/Vazirmatn-Regular.woff2') }}") format("woff2");
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: "Vazirmatn";
+            src: url("{{ url_for('static', filename='fonts/Vazirmatn-Bold.woff2') }}") format("woff2");
+            font-weight: 700;
+            font-style: normal;
+        }
+
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background-color: #f5f4fc;
+            color: #292640;
+            display: flex;
+            flex-direction: column;
+            direction: {{ 'rtl' if site_language == 'fa' else 'ltr' }};
+        }
+
+        
+        html[lang="fa"] body {
+            font-family: "Vazirmatn", "Segoe UI", Arial, sans-serif;
+        }
+
+        html[lang="en"] body {
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+
+        header {
+            background-color: white;
+            padding: 22px 8%;
+            border-bottom: 2px solid #eceaf7;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .logo {
+            color: #6558c8;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            direction: ltr;
+        }
+
+        .language-switch {
+            padding: 8px 16px;
+            border: 1px solid #dedaf5;
+            border-radius: 8px;
+            background: white;
+            color: #6558c8;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .language-switch:hover {
+            background: #f5f4fc;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 35px 20px;
+        }
+
+        .register-card {
+            width: 100%;
+            max-width: 430px;
+            background-color: white;
+            padding: 36px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(70, 55, 130, 0.08);
+        }
+
+        .role-indicator {
+            width: 48px;
+            height: 5px;
+            background-color: #6558c8;
+            border-radius: 5px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin: 0 0 10px;
+        }
+
+        .subtitle {
+            color: #77738b;
+            line-height: 1.6;
+            margin: 0 0 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #dcd9eb;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 15px;
+            color: #292640;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            direction: auto;
+            text-align: start;
+        }
+
+        input:focus {
+            border-color: #6558c8;
+            box-shadow: 0 0 0 3px rgba(101, 88, 200, 0.12);
+        }
+
+        #username,
+        #email {
+            direction: ltr;
+            text-align: left;
+        }
+
+        .error-message {
+            background-color: #fff0f0;
+            color: #bd3030;
+            border: 1px solid #ffd4d4;
+            padding: 12px 14px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .register-button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background-color: #6558c8;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-family: inherit;
+        }
+
+        .register-button:hover {
+            background-color: #5144b2;
+        }
+
+        .login-text {
+            margin-top: 24px;
+            text-align: center;
+            color: #77738b;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        a {
+            color: #6558c8;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 22px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        select {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #dcd9eb;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 15px;
+            color: #292640;
+            background-color: white;
+            outline: none;
+            direction: {{ 'rtl' if site_language == 'fa' else 'ltr' }};
+        }
+
+        select:focus {
+            border-color: #6558c8;
+            box-shadow: 0 0 0 3px rgba(101, 88, 200, 0.12);
+        }
+
+        .password-wrapper {
+            position: relative;
+            direction: ltr;
+        }
+
+        .password-wrapper input {
+            padding-right: 48px;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            padding: 4px;
+            cursor: pointer;
+            color: #77738b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toggle-password:hover {
+            color: #6558c8;
+        }
+
+        .toggle-password svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        @media (max-width: 480px) {
+            .register-card {
+                padding: 26px 22px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-content">
+            <span class="logo">✦ Examly</span>
+
+            <a class="language-switch"
+               href="{{ url_for('set_language', language='en' if site_language == 'fa' else 'fa') }}">
+                {{ 'English' if site_language == 'fa' else 'فارسی' }}
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <section class="register-card">
+
+            <div class="role-indicator"></div>
+
+            {% if role == "teacher" %}
+
+                <h1>
+                    {{ 'ثبت‌نام استاد' if site_language == 'fa' else 'Teacher Registration' }}
+                </h1>
+
+                <p class="subtitle">
+                    {{ 'برای مدیریت سؤالات و آزمون‌ها، حساب کاربری استاد خود را ایجاد کنید.'
+                    if site_language == 'fa'
+                    else 'Create your teacher account to start managing questions and exams.' }}
+                </p>
+
+            {% else %}
+
+                <h1>
+                    {{ 'ثبت‌نام دانشجو' if site_language == 'fa' else 'Student Registration' }}
+                </h1>
+
+                <p class="subtitle">
+                    {{ 'برای شروع کار با Examly، حساب کاربری دانشجویی خود را ایجاد کنید.'
+                    if site_language == 'fa'
+                    else 'Create your student account to get started with Examly.' }}
+                </p>
+
+            {% endif %}
+
+            <p style="font-size: 13px; color: #e82208; margin-bottom: 20px;">
+                {{ 'فیلدهای دارای علامت * الزامی هستند.'
+                if site_language == 'fa'
+                else 'Fields marked with * are required.' }}
+            </p>
+
+            {% if error %}
+                <p class="error-message" dir="auto">{{ error }}</p>
+            {% endif %}
+
+            <form method="post">
+
+                <div class="form-group">
+                    <label for="first_name">
+                        {{ 'نام' if site_language == 'fa' else 'First Name' }} *
+                    </label>
+
+                    <input
+                        type="text"
+                        id="first_name"
+                        name="first_name"
+                        autocomplete="given-name"
+                        maxlength="50"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="last_name">
+                        {{ 'نام خانوادگی' if site_language == 'fa' else 'Last Name' }} *
+                    </label>
+
+                    <input
+                        type="text"
+                        id="last_name"
+                        name="last_name"
+                        autocomplete="family-name"
+                        maxlength="50"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="username">
+                        {{ 'نام کاربری' if site_language == 'fa' else 'Username' }} *
+                    </label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">
+                        {{ 'ایمیل' if site_language == 'fa' else 'Email' }} *
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                {% if role == "student" %}
+
+                    
+
+                    <div class="form-group">
+                        <label for="education_level">
+                            {{ 'مقطع تحصیلی' if site_language == 'fa' else 'Education Level' }} *
+                        </label>
+
+                        <select
+                            id="education_level"
+                            name="education_level"
+                            required
+                        >
+                            <option value="" disabled selected>
+                                {{ 'مقطع تحصیلی خود را انتخاب کنید'
+                                if site_language == 'fa'
+                                else 'Select your education level' }}
+                            </option>
+
+                            <option value="High School">
+                                {{ 'دبیرستان' if site_language == 'fa' else 'High School' }}
+                            </option>
+
+                            <option value="Associate Degree">
+                                {{ 'کاردانی' if site_language == 'fa' else 'Associate Degree' }}
+                            </option>
+
+                            <option value="Bachelor's Degree">
+                                {{ 'کارشناسی' if site_language == 'fa' else "Bachelor's Degree" }}
+                            </option>
+
+                            <option value="Master's Degree">
+                                {{ 'کارشناسی ارشد' if site_language == 'fa' else "Master's Degree" }}
+                            </option>
+
+                            <option value="Doctoral Degree">
+                                {{ 'دکتری' if site_language == 'fa' else 'Doctoral Degree' }}
+                            </option>
+
+                            <option value="Other">
+                                {{ 'سایر' if site_language == 'fa' else 'Other' }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="field_of_study">
+                            {{ 'رشته تحصیلی (اختیاری)' if site_language == 'fa' else 'Field of Study (Optional)' }}
+                        </label>
+
+                        <input
+                            type="text"
+                            id="field_of_study"
+                            name="field_of_study"
+                            maxlength="100"
+                            
+                        >
+                    </div>
+
+                {% else %}
+
+                    <div class="form-group">
+                        <label for="specialty">
+                            {{ 'تخصص / حوزه تدریس' if site_language == 'fa' else 'Specialty / Subject Area' }} *
+                        </label>
+
+                        <input
+                            type="text"
+                            id="specialty"
+                            name="specialty"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="university">
+                        {{ 'دانشگاه (اختیاری)' if site_language == 'fa' else 'University (Optional)' }}
+                    </label>
+
+                    <input
+                        type="text"
+                        id="university"
+                        name="university"
+                        maxlength="150"
+                    >
+                </div>
+
+                <div class="form-group">
+
+                    <label for="password">
+                        {{ 'رمز عبور' if site_language == 'fa' else 'Password' }} *
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            aria-label="{{ 'نمایش رمز عبور' if site_language == 'fa' else 'Show password' }}"
+                            aria-controls="password"
+                            aria-pressed="false"
+                            onclick="togglePassword('password', this)"
+                        >
+                            <svg viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true">
+
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>
+                                <circle cx="12" cy="12" r="3"/>
+
+                            </svg>
+                        </button>
+
+                    </div>
+
+                    <small style="display: block; margin-top: 8px; color: #77738b;">
+                        {{ 'رمز عبور باید حداقل ۸ کاراکتر داشته باشد.'
+                        if site_language == 'fa'
+                        else 'Password must be at least 8 characters long.' }}
+                    </small>
+
+                </div>
+
+                <button class="register-button" type="submit">
+                    {{ 'ایجاد حساب کاربری' if site_language == 'fa' else 'Create Account' }}
+                </button>
+
+            </form>
+
+            <p class="login-text">
+                {{ 'از قبل حساب کاربری دارید؟' if site_language == 'fa' else 'Already have an account?' }}
+
+                <a href="{{ url_for('login', role=role) }}">
+                    {{ 'وارد شوید' if site_language == 'fa' else 'Log in here' }}
+                </a>
+            </p>
+
+            <a class="back-link" href="/">
+                {{ 'بازگشت به صفحه اصلی' if site_language == 'fa' else 'Back to Home' }}
+            </a>
+
+        </section>
+    </main>
+
+    <script>
+        function togglePassword(inputId, button) {
+            const passwordInput = document.getElementById(inputId);
+
+            const isHidden = passwordInput.type === "password";
+
+            passwordInput.type = isHidden ? "text" : "password";
+
+            button.setAttribute("aria-pressed", String(isHidden));
+
+            button.setAttribute(
+                "aria-label",
+                isHidden
+                    ? "{{ 'مخفی کردن رمز عبور' if site_language == 'fa' else 'Hide password' }}"
+                    : "{{ 'نمایش رمز عبور' if site_language == 'fa' else 'Show password' }}"
+            );
+        }
+    </script>
+
+</body>
+</html>

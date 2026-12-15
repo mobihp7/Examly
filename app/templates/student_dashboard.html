@@ -1,0 +1,389 @@
+
+<!DOCTYPE html>
+<html lang="{{ site_language }}" dir="{{ site_direction }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {{ 'داشبورد دانشجو - Examly' if site_language == 'fa' else 'Student Dashboard - Examly' }}
+    </title>
+
+    <style>
+        @font-face {
+            font-family: "Vazirmatn";
+            src: url("{{ url_for('static', filename='fonts/Vazirmatn-Regular.woff2') }}") format("woff2");
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: "Vazirmatn";
+            src: url("{{ url_for('static', filename='fonts/Vazirmatn-Bold.woff2') }}") format("woff2");
+            font-weight: 700;
+            font-style: normal;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0 35px 35px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f5f4fc;
+            color: #252747;
+            min-height: 100vh;
+        }
+
+        html[lang="fa"] body {
+            font-family: "Vazirmatn", "Segoe UI", Arial, sans-serif;
+        }
+
+        html[lang="en"] body {
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        /* Header */
+        header {
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            border-bottom: 2px solid #eceaf7;
+            margin: 0 -35px 35px;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            color: #6558c8;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .header-label {
+            font-size: 13px;
+            color: #777895;
+        }
+
+        .language-switch {
+            padding: 8px 16px;
+            border: 1px solid #dedaf5;
+            border-radius: 8px;
+            background: white;
+            color: #6558c8;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .language-switch:hover {
+            background: #f5f4fc;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* Welcome Card */
+        .welcome-card {
+            background: white;
+            padding: 36px;
+            border-radius: 20px;
+            border: 1px solid #ebe9f7;
+            box-shadow: 0 12px 35px rgba(52, 45, 110, 0.06);
+        }
+
+        .tag {
+            color: #6558c8;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            margin: 12px 0;
+            font-size: 32px;
+        }
+
+        p {
+            color: #777895;
+            line-height: 1.7;
+        }
+
+        /* Quick Actions */
+        .section-title {
+            margin: 32px 0 16px;
+            font-size: 19px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: white;
+            border: 1px solid #ebe9f7;
+            border-radius: 16px;
+            padding: 24px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(52, 45, 110, 0.08);
+        }
+
+        .feature-icon {
+            width: 46px;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eeeaff;
+            border-radius: 12px;
+            font-size: 23px;
+        }
+
+        .feature-card h3 {
+            margin: 18px 0 8px;
+            font-size: 18px;
+        }
+
+        .feature-card p {
+            margin: 0 0 20px;
+            font-size: 14px;
+        }
+
+        .action-button {
+            display: inline-block;
+            padding: 11px 16px;
+            border-radius: 9px;
+            text-decoration: none;
+            background: #6558c8;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .action-button:hover {
+            background: #5145ad;
+        }
+
+        /* Log Out */
+        .logout-container {
+            margin-top: 24px;
+            text-align: right;
+        }
+
+        .logout-button {
+            display: inline-block;
+            padding: 11px 16px;
+            border-radius: 9px;
+            text-decoration: none;
+            background: #eeeaff;
+            color: #5145ad;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .logout-button:hover {
+            background: #e2ddff;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 560px) {
+            body {
+                padding: 0 16px 20px;
+            }
+
+            header {
+                padding: 18px 22px;
+                margin: 0 -16px 25px;
+            }
+
+            .logo {
+                font-size: 21px;
+            }
+
+            .header-label {
+                font-size: 11px;
+            }
+
+            .header-actions {
+                gap: 8px;
+            }
+
+            .language-switch {
+                padding: 7px 10px;
+                font-size: 12px;
+            }
+
+            .welcome-card {
+                padding: 23px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header dir="ltr">
+        <div class="logo">✦ Examly</div>
+
+        <div class="header-actions">
+
+            <div class="header-label">
+                {{ 'فضای کاری دانشجو' if site_language == 'fa' else 'STUDENT WORKSPACE' }}
+            </div>
+
+            <a class="language-switch"
+               href="{{ url_for('set_language', language='en' if site_language == 'fa' else 'fa') }}">
+                {{ 'English' if site_language == 'fa' else 'فارسی' }}
+            </a>
+
+        </div>
+    </header>
+
+    <main>
+
+        <!-- Welcome Section -->
+        <section class="welcome-card">
+
+            <div class="tag">
+                {{ 'فضای کاری دانشجو' if site_language == 'fa' else 'Student Workspace' }}
+            </div>
+
+            <h1>
+                {% if site_language == 'fa' %}
+                    خوش آمدی، {{ session.get("first_name") or session["username"] }}!
+                {% else %}
+                    Welcome, {{ session.get("first_name") or session["username"] }}!
+                {% endif %}
+            </h1>
+
+            <p>
+                {% if site_language == 'fa' %}
+                    فعالیت‌های آموزشی خود را مدیریت کنید و از یک مکان به اطلاعات حساب کاربری خود دسترسی داشته باشید.
+                {% else %}
+                    Manage your learning activities and access your account information from one place.
+                {% endif %}
+            </p>
+
+        </section>
+
+        <!-- Quick Actions -->
+        <h2 class="section-title">
+            {{ 'دسترسی سریع' if site_language == 'fa' else 'Quick Actions' }}
+        </h2>
+
+        <section class="cards">
+
+            <!-- Find a Teacher -->
+            <article class="feature-card">
+
+                <div class="feature-icon">⌕</div>
+
+                <h3>
+                    {{ 'جست‌وجوی استاد' if site_language == 'fa' else 'Find a Teacher' }}
+                </h3>
+
+                <p>
+                    {% if site_language == 'fa' %}
+                        استادان را جست‌وجو کنید و آزمون‌های در دسترس آن‌ها را ببینید.
+                    {% else %}
+                        Search for teachers and explore their available exams.
+                    {% endif %}
+                </p>
+
+                <a class="action-button" href="{{ url_for('search_teacher') }}">
+                    {{ 'جست‌وجوی استاد' if site_language == 'fa' else 'Find a Teacher' }}
+                </a>
+
+            </article>
+
+            <!-- Exam History -->
+            <article class="feature-card">
+
+                <div class="feature-icon">▤</div>
+
+                <h3>
+                    {{ 'تاریخچه آزمون‌ها' if site_language == 'fa' else 'View Exam History' }}
+                </h3>
+
+                <p>
+                    {% if site_language == 'fa' %}
+                        آزمون‌های قبلی خود را مرور کنید و نتایج آن‌ها را ببینید.
+                    {% else %}
+                        Review your previous exams and view your results.
+                    {% endif %}
+                </p>
+
+                <a class="action-button" href="{{ url_for('history') }}">
+                    {{ 'مشاهده تاریخچه' if site_language == 'fa' else 'View History' }}
+                </a>
+
+            </article>
+
+            <!-- User Information -->
+            <article class="feature-card">
+
+                <div class="feature-icon">♙</div>
+
+                <h3>
+                    {{ 'اطلاعات کاربری' if site_language == 'fa' else 'User Information' }}
+                </h3>
+
+                <p>
+                    {% if site_language == 'fa' %}
+                        اطلاعات حساب کاربری خود را مشاهده و ویرایش کنید.
+                    {% else %}
+                        View and update your personal account information.
+                    {% endif %}
+                </p>
+
+                <a class="action-button" href="{{ url_for('user_information') }}">
+                    {{ 'مشاهده اطلاعات' if site_language == 'fa' else 'View Information' }}
+                </a>
+
+            </article>
+
+        </section>
+
+        <!-- Log Out -->
+        <div class="logout-container">
+
+            <a class="logout-button" href="{{ url_for('logout') }}">
+                {{ 'خروج' if site_language == 'fa' else 'Log out' }}
+            </a>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

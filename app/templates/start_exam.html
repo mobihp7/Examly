@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html lang="{{ language }}" dir="{{ 'rtl' if language == 'fa' else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ exam.title }} | Examly</title>
+
+    <style>
+        @font-face {
+            font-family: "Vazirmatn";
+            src: url("{{ url_for('static', filename='fonts/Vazirmatn-Regular.woff2') }}") format("woff2");
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: "Vazirmatn";
+            src: url("{{ url_for('static', filename='fonts/Vazirmatn-Bold.woff2') }}") format("woff2");
+            font-weight: 700;
+            font-style: normal;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 16px;
+            font-family: Arial, sans-serif;
+            background: #f2efff;
+            color: #302b43;
+        }
+
+        html[lang="fa"] body {
+            font-family: "Vazirmatn", "Segoe UI", Arial, sans-serif;
+        }
+
+        html[lang="en"] body {
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: auto;
+        }
+
+        .header, .question-card {
+            background: white;
+            padding: 24px;
+            margin-bottom: 18px;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(50, 40, 90, 0.07);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #6552a5;
+        }
+
+        .meta {
+            color: #716b80;
+            line-height: 1.8;
+        }
+
+        .exam-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .timer-box {
+            color: #6552a5;
+            font-size: 25px;
+            font-weight: bold;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .exam-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .timer-box {
+                font-size: 23px;
+            }
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 18px;
+        }
+
+        .option {
+            display: block;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #e3def2;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background: #f7f4ff;
+        }
+
+        .option input {
+            margin: 0 0 0 8px;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #e3def2;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 15px;
+            color: #302b43;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .answer-input:focus {
+            border-color: #7662bd;
+            box-shadow: 0 0 0 3px rgba(118, 98, 189, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: #7662bd;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background: #604ba5;
+        }
+
+        .warning {
+            color: #a13b52;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <div class="header" dir="{{ 'rtl' if language == 'fa' else 'ltr' }}">
+            <h1>{{ exam.title }}</h1>
+
+            {% if exam.description %}
+                <p>{{ exam.description }}</p>
+            {% endif %}
+
+            <div class="exam-info">
+
+            <div class="meta">
+                {% if language == "fa" %}
+                    <div>تعداد سؤالات: {{ questions|length }}</div>
+                    <div>مدت آزمون: {{ exam.duration_minutes }} دقیقه</div>
+
+                    {% if exam.category %}
+                        <div>دسته‌بندی: {{ exam.category }}</div>
+                    {% endif %}
+
+                    {% if exam.difficulty %}
+                        <div>سطح دشواری: {{ exam.difficulty }}</div>
+                    {% endif %}
+                {% else %}
+                    <div>Questions: {{ questions|length }}</div>
+                    <div>Time limit: {{ exam.duration_minutes }} minutes</div>
+
+                    {% if exam.category %}
+                        <div>Category: {{ exam.category }}</div>
+                    {% endif %}
+
+                    {% if exam.difficulty %}
+                        <div>Difficulty: {{ exam.difficulty }}</div>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            <div class="timer-box">
+                <div id="timer" role="timer">
+                    {% if language == "fa" %}
+                        زمان باقی‌مانده: در حال بارگذاری...
+                    {% else %}
+                        Time remaining: Loading...
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+        </div>
+
+        <form method="POST" id="exam-form">
+            {% for question in questions %}
+                {% set question_index = loop.index0 %}
+
+                <div class="question-card" dir="{{ 'rtl' if language == 'fa' else 'ltr' }}">
+
+                    <p class="question-text">
+                        {{ loop.index }}. {{ question.question }}
+                    </p>
+
+                    {% if question.question_type == 'multiple_choice' %}
+
+                        {% for option in question.options %}
+                            <label class="option">
+                                <input
+                                    type="radio"
+                                    name="question_{{ question_index }}"
+                                    value="{{ option }}"
+                                >
+                                {{ option }}
+                            </label>
+                        {% endfor %}
+
+                    {% elif question.question_type == 'true_false' %}
+
+                        <label class="option">
+                            <input
+                                type="radio"
+                                name="question_{{ question_index }}"
+                                value="true"
+                            >
+                            {{ 'درست' if language == 'fa' else 'True' }}
+                        </label>
+
+                        <label class="option">
+                            <input
+                                type="radio"
+                                name="question_{{ question_index }}"
+                                value="false"
+                            >
+                            {{ 'نادرست' if language == 'fa' else 'False' }}
+                        </label>
+
+                    {% elif question.question_type == 'fill_blank' %}
+
+                        <input
+                            type="text"
+                            name="question_{{ question_index }}"
+                            class="answer-input"
+                            placeholder="{{ 'پاسخ خود را بنویسید...' if language == 'fa' else 'Write your answer...' }}"
+                            autocomplete="off"
+                            dir="auto"
+                        >
+
+                    {% endif %}
+
+                </div>
+            {% endfor %}
+
+            <p class="warning">
+                {% if language == "fa" %}
+                    لطفاً پیش از ثبت پاسخ‌ها، آن‌ها را بررسی کنید.
+                {% else %}
+                    Please review your answers before submitting.
+                {% endif %}
+            </p>
+
+            <button type="submit">
+                {% if language == "fa" %}
+                    ثبت پاسخ‌ها
+                {% else %}
+                    Submit Exam
+                {% endif %}
+            </button>
+        </form>
+
+    </div>
+
+    <script>
+        let remaining = Number("{{ remaining_seconds }}");
+        const timer = document.getElementById("timer");
+        const form = document.getElementById("exam-form");
+
+        let submitted = false;
+
+        const language = "{{ language }}";
+
+        // Allow students to unselect an already selected option.
+        const selectedOptions = new Map();
+
+        form.querySelectorAll('input[type="radio"]').forEach(radio => {
+
+            radio.addEventListener("click", function () {
+
+                const groupName = this.name;
+
+                if (selectedOptions.get(groupName) === this) {
+
+                    this.checked = false;
+                    selectedOptions.delete(groupName);
+
+                } else {
+
+                    selectedOptions.set(groupName, this);
+
+                }
+
+            });
+
+        });
+
+        function submitExam() {
+            if (submitted) return;
+
+            submitted = true;
+            timer.textContent = language === "fa"
+                ? "زمان آزمون به پایان رسید! پاسخ‌ها در حال ثبت هستند..."
+                : "Time is up! Submitting your answers...";
+            form.requestSubmit();
+        }
+
+        function updateTimer() {
+            const minutes = Math.floor(remaining / 60);
+            const seconds = remaining % 60;
+
+            const timeText = language === "fa"
+                ? "زمان باقی‌مانده"
+                : "Time remaining";
+
+            timer.textContent =
+                `${timeText}: ${minutes}:${String(seconds).padStart(2, "0")}`;
+
+            if (remaining <= 0) {
+                submitExam();
+                return;
+            }
+
+            remaining -= 1;
+        }
+
+        form.addEventListener("submit", function () {
+            submitted = true;
+        });
+
+        updateTimer();
+
+        if (remaining > 0) {
+            const countdown = setInterval(() => {
+                if (submitted) {
+                    clearInterval(countdown);
+                    return;
+                }
+
+                remaining -= 1;
+
+                if (remaining <= 0) {
+                    remaining = 0;
+                    updateTimer();
+                    clearInterval(countdown);
+                    return;
+                }
+
+                const minutes = Math.floor(remaining / 60);
+                const seconds = remaining % 60;
+
+                const timeText = language === "fa"
+                    ? "زمان باقی‌مانده"
+                    : "Time remaining";
+
+                timer.textContent =
+                    `${timeText}: ${minutes}:${String(seconds).padStart(2, "0")}`;
+            }, 1000);
+        } else {
+            submitExam();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+
+<!DOCTYPE html>
+<html lang="{{ site_language }}" dir="{{ site_direction }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {{ 'اطلاعات کاربری - Examly' if site_language == 'fa' else 'User Information - Examly' }}
+    </title>
+
+    <style>
+        @font-face {
+            font-family: "Vazirmatn";
+            src: url("{{ url_for('static', filename='fonts/Vazirmatn-Regular.woff2') }}") format("woff2");
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: "Vazirmatn";
+            src: url("{{ url_for('static', filename='fonts/Vazirmatn-Bold.woff2') }}") format("woff2");
+            font-weight: 700;
+            font-style: normal;
+        }
+
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0 35px 35px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f5f4fc;
+            color: #252747;
+            min-height: 100vh;
+        }
+
+        html[lang="fa"] body {
+            font-family: "Vazirmatn", "Segoe UI", Arial, sans-serif;
+        }
+
+        html[lang="en"] body {
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        /* Header */
+
+        header {
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            border-bottom: 2px solid #eceaf7;
+            margin: 0 -35px 35px;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            color: #6558c8;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .header-label {
+            font-size: 13px;
+            color: #777895;
+        }
+
+        .language-switch {
+            padding: 8px 16px;
+            border: 1px solid #dedaf5;
+            border-radius: 8px;
+            background: white;
+            color: #6558c8;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .language-switch:hover {
+            background: #f5f4fc;
+        }
+
+        /* Main Content */
+
+        main {
+            max-width: 750px;
+            margin: 0 auto;
+        }
+
+        .info-card {
+            background: white;
+            padding: 32px;
+            border-radius: 20px;
+            border: 1px solid #ebe9f7;
+            box-shadow: 0 12px 35px rgba(52, 45, 110, 0.06);
+        }
+
+        html[lang="fa"] .info-value[dir="ltr"] {
+            text-align: right;
+        }
+
+        html[lang="en"] .info-value[dir="ltr"] {
+            text-align: left;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 28px;
+            color: #6558c8;
+        }
+
+        .subtitle {
+            color: #777895;
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        .info-row {
+            padding: 16px 0;
+            border-bottom: 1px solid #eeedf6;
+        }
+
+        .info-row:last-of-type {
+            border-bottom: none;
+        }
+
+        .info-label {
+            display: block;
+            color: #777895;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .info-value {
+            font-size: 15px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .action-button {
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            background: #6558c8;
+            color: white;
+            transition: background 0.2s;
+        }
+
+        .action-button:hover {
+            background: #5145ad;
+        }
+
+        .secondary {
+            background: #eeeaff;
+            color: #5145ad;
+        }
+
+        .secondary:hover {
+            background: #e2ddff;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 600px) {
+            body {
+                padding: 0 16px 20px;
+            }
+
+            header {
+                padding: 18px 22px;
+                margin: 0 -16px 25px;
+            }
+
+            .logo {
+                font-size: 21px;
+            }
+
+            .header-label {
+                font-size: 11px;
+            }
+
+            .header-actions {
+                gap: 8px;
+            }
+
+            .language-switch {
+                padding: 7px 10px;
+                font-size: 12px;
+            }
+
+            main {
+                margin-top: 28px;
+            }
+
+            .info-card {
+                padding: 24px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+
+    <header dir="ltr">
+
+        <div class="logo">✦ Examly</div>
+
+        <div class="header-actions">
+
+            <div class="header-label" dir="{{ site_direction }}">
+                {% if user.role == "student" %}
+                    {{ 'فضای کاری دانشجو' if site_language == 'fa' else 'STUDENT WORKSPACE' }}
+                {% else %}
+                    {{ 'فضای کاری استاد' if site_language == 'fa' else 'TEACHER WORKSPACE' }}
+                {% endif %}
+            </div>
+
+            <a class="language-switch"
+               href="{{ url_for('set_language', language='en' if site_language == 'fa' else 'fa') }}">
+                {{ 'English' if site_language == 'fa' else 'فارسی' }}
+            </a>
+
+        </div>
+
+    </header>
+
+    <main>
+
+        <section class="info-card">
+
+            <h1>
+                {{ 'اطلاعات کاربری' if site_language == 'fa' else 'User Information' }}
+            </h1>
+
+            <p class="subtitle">
+                {{ 'در این بخش می‌توانید اطلاعات حساب کاربری خود را مشاهده کنید.' if site_language == 'fa' else 'View your account information below.' }}
+            </p>
+
+            <div class="info-row">
+                <span class="info-label">
+                    {{ 'نام' if site_language == 'fa' else 'First Name' }}
+                </span>
+                <div class="info-value">
+                    {{ user.first_name or ('ثبت نشده' if site_language == 'fa' else 'Not provided') }}
+                </div>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">
+                    {{ 'نام خانوادگی' if site_language == 'fa' else 'Last Name' }}
+                </span>
+                <div class="info-value">
+                    {{ user.last_name or ('ثبت نشده' if site_language == 'fa' else 'Not provided') }}
+                </div>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Username</span>
+                <div class="info-value" dir="ltr">
+                    {{ user.username }}
+                </div>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Email</span>
+                <div class="info-value" dir="ltr">
+                    {{ user.email }}
+                </div>
+            </div>
+
+            {% if user.role == "student" %}
+
+                <div class="info-row">
+                    <span class="info-label">
+                        {{ 'رشته تحصیلی' if site_language == 'fa' else 'Field of Study' }}
+                    </span>
+                    <div class="info-value">
+                        {{ user.field_of_study or ('ثبت نشده' if site_language == 'fa' else 'Not provided') }}
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">
+                        {{ 'مقطع تحصیلی' if site_language == 'fa' else 'Education Level' }}
+                    </span>
+                    <div class="info-value">
+                        {{ user.education_level or ('ثبت نشده' if site_language == 'fa' else 'Not provided') }}
+                    </div>
+                </div>
+
+            {% else %}
+
+                <div class="info-row">
+                    <span class="info-label">
+                        {{ 'تخصص / حوزه تدریس' if site_language == 'fa' else 'Specialty / Subject Area' }}
+                    </span>
+                    <div class="info-value">
+                        {{ user.specialty or ('ثبت نشده' if site_language == 'fa' else 'Not provided') }}
+                    </div>
+                </div>
+
+            {% endif %}
+
+            <div class="info-row">
+                <span class="info-label">
+                    {{ 'دانشگاه' if site_language == 'fa' else 'University' }}
+                </span>
+                <div class="info-value">
+                    {{ user.university or ('ثبت نشده' if site_language == 'fa' else 'Not provided') }}
+                </div>
+            </div>
+
+            <div class="actions">
+
+                <a href="{{ url_for('edit_profile') }}" class="action-button">
+                    {{ 'ویرایش اطلاعات' if site_language == 'fa' else 'Edit Profile' }}
+                </a>
+
+                {% if user.role == "student" %}
+
+                    <a href="{{ url_for('student_dashboard') }}" class="action-button secondary">
+                        {{ 'بازگشت به داشبورد' if site_language == 'fa' else 'Back to Dashboard' }}
+                    </a>
+
+                {% else %}
+
+                    <a href="{{ url_for('teacher_dashboard') }}" class="action-button secondary">
+                        {{ 'بازگشت به داشبورد' if site_language == 'fa' else 'Back to Dashboard' }}
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

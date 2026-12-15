@@ -1,0 +1,314 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {{ 'نتایج دانشجویان | Examly' if site_language == 'fa' else 'Student Results | Examly' }}
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    .page-header {
+        margin-bottom: 24px;
+    }
+
+    .page-header h1 {
+        margin: 0 0 8px;
+        color: #252747;
+    }
+
+    .muted {
+        color: #777895;
+        margin: 0;
+    }
+
+    .summary {
+        background: white;
+        border: 1px solid #ebe9f7;
+        border-radius: 14px;
+        padding: 20px 24px;
+        margin-bottom: 20px;
+    }
+
+    .summary strong {
+        color: #6558c8;
+        font-size: 20px;
+    }
+
+    .search-panel {
+        background: white;
+        border: 1px solid #ebe9f7;
+        border-radius: 14px;
+        padding: 22px;
+        margin-bottom: 20px;
+    }
+
+    .search-panel h3 {
+        margin: 0 0 18px;
+        color: #252747;
+    }
+
+    .search-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        align-items: end;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #5145ad;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #dedaf2;
+        border-radius: 9px;
+        background: white;
+        color: #252747;
+        font-size: 14px;
+        font-family: inherit;
+        text-align: start;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: 2px solid #d8d2ff;
+        border-color: #6558c8;
+    }
+
+    #username {
+        direction: auto;
+    }
+
+    .search-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .button {
+        display: inline-block;
+        padding: 11px 18px;
+        border: none;
+        border-radius: 9px;
+        background: #6558c8;
+        color: white;
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    .button:hover {
+        background: #5145ad;
+    }
+
+    .button-secondary {
+        background: #eeeaff;
+        color: #5145ad;
+    }
+
+    .button-secondary:hover {
+        background: #e2ddff;
+    }
+
+    .table-wrap {
+        overflow-x: auto;
+        background: white;
+        border: 1px solid #ebe9f7;
+        border-radius: 14px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 750px;
+    }
+
+    th, td {
+        padding: 15px;
+        text-align: start;
+        border-bottom: 1px solid #ebe9f7;
+        white-space: nowrap;
+    }
+
+    th {
+        background: #eeeaff;
+        color: #5145ad;
+        font-weight: 600;
+    }
+
+    tbody tr:hover {
+        background: #faf9ff;
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    .empty {
+        text-align: center;
+        padding: 40px 24px;
+        background: white;
+        border: 1px solid #ebe9f7;
+        border-radius: 14px;
+    }
+
+    .empty h3 {
+        margin-top: 0;
+        color: #252747;
+    }
+
+    @media (max-width: 700px) {
+        .search-form {
+            grid-template-columns: 1fr;
+        }
+
+        .search-actions {
+            grid-column: 1;
+        }
+
+        .page-header h1 {
+            font-size: 24px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>
+        {{ 'نتایج دانشجویان' if site_language == 'fa' else 'Student Results' }}
+    </h1>
+
+    <p class="muted">
+        {{ 'نتایج آزمون دانشجویان را جست‌وجو و بررسی کنید.'
+        if site_language == 'fa'
+        else 'Search and review student exam results.' }}
+    </p>
+</div>
+
+<div class="search-panel">
+    <h3>
+        {{ 'جست‌وجوی نتایج' if site_language == 'fa' else 'Find Results' }}
+    </h3>
+
+    <form method="GET"
+          action="{{ url_for('teacher_results') }}"
+          class="search-form">
+
+        <div class="form-group">
+            <label for="username">
+                {{ 'نام کاربری دانشجو' if site_language == 'fa' else 'Student Username' }}
+            </label>
+
+            <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="{{ 'نام کاربری را وارد کنید...' if site_language == 'fa' else 'Enter username...' }}"
+                value="{{ search_username }}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="exam_id">
+                {{ 'آزمون' if site_language == 'fa' else 'Exam' }}
+            </label>
+
+            <select id="exam_id" name="exam_id">
+                <option value="">
+                    {{ 'همه آزمون‌ها' if site_language == 'fa' else 'All Exams' }}
+                </option>
+
+                {% for exam in exams %}
+                    <option
+                        value="{{ exam.id }}"
+                        {% if selected_exam_id == exam.id %}selected{% endif %}
+                    >
+                        {{ exam.title }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="search-actions">
+            <button type="submit" class="button">
+                {{ 'جست‌وجو' if site_language == 'fa' else 'Search' }}
+            </button>
+
+            <a href="{{ url_for('teacher_results') }}"
+               class="button button-secondary">
+                {{ 'پاک کردن فیلترها' if site_language == 'fa' else 'Clear Filters' }}
+            </a>
+        </div>
+
+    </form>
+</div>
+
+{% if results %}
+
+    <div class="summary">
+        <p class="muted">
+            {{ 'تعداد نتایج منطبق' if site_language == 'fa' else 'Matching submissions' }}
+        </p>
+
+        <strong>{{ results|length }}</strong>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ 'دانشجو' if site_language == 'fa' else 'Student' }}</th>
+                    <th>{{ 'آزمون' if site_language == 'fa' else 'Exam' }}</th>
+                    <th>{{ 'نمره' if site_language == 'fa' else 'Score' }}</th>
+                    <th>{{ 'پاسخ‌های نادرست' if site_language == 'fa' else 'Incorrect' }}</th>
+                    <th>{{ 'بدون پاسخ' if site_language == 'fa' else 'Unanswered' }}</th>
+                    <th>{{ 'درصد' if site_language == 'fa' else 'Percentage' }}</th>
+                    <th>{{ 'تاریخ' if site_language == 'fa' else 'Date' }}</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for result in results %}
+                    <tr>
+                        <td>{{ result.username }}</td>
+                        <td>{{ result.exam_title }}</td>
+                        <td>{{ result.score }} / {{ result.total }}</td>
+                        <td>{{ result.incorrect }}</td>
+                        <td>{{ result.unanswered }}</td>
+                        <td>{{ result.percentage }}%</td>
+                        <td>
+                            {{ result.created_at.strftime("%Y-%m-%d %H:%M") }}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+{% else %}
+
+    <div class="empty">
+        <h3>
+            {{ 'نتیجه‌ای پیدا نشد' if site_language == 'fa' else 'No results found' }}
+        </h3>
+
+        <p class="muted">
+            {{ 'هیچ نتیجه‌ای با جست‌وجوی شما مطابقت ندارد. فیلترها را تغییر دهید یا پاک کنید تا همه نتایج نمایش داده شوند.'
+            if site_language == 'fa'
+            else 'No submissions match your search. Try changing the filters or clearing them to see all results.' }}
+        </p>
+    </div>
+
+{% endif %}
+
+{% endblock %}

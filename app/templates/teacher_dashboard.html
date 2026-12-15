@@ -1,0 +1,190 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {{ 'داشبورد استاد' if site_language == 'fa' else 'Teacher Dashboard' }} - Examly
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    .welcome-card {
+        background: white;
+        padding: 36px;
+        border-radius: 20px;
+        border: 1px solid #ebe9f7;
+        box-shadow: 0 12px 35px rgba(52, 45, 110, 0.06);
+    }
+
+    .tag {
+        color: #6558c8;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    h1 {
+        margin: 12px 0;
+        font-size: 32px;
+    }
+
+    p {
+        color: #777895;
+        line-height: 1.7;
+    }
+
+    .section-title {
+        margin: 32px 0 16px;
+        font-size: 19px;
+    }
+
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .feature-card {
+        background: white;
+        border: 1px solid #ebe9f7;
+        border-radius: 16px;
+        padding: 24px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(52, 45, 110, 0.08);
+    }
+
+    .feature-icon {
+        width: 46px;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eeeaff;
+        border-radius: 12px;
+        font-size: 23px;
+    }
+
+    .feature-card h3 {
+        margin: 18px 0 8px;
+        font-size: 18px;
+    }
+
+    .feature-card p {
+        margin: 0 0 20px;
+        font-size: 14px;
+    }
+
+    .action-button {
+        display: inline-block;
+        padding: 11px 16px;
+        border-radius: 9px;
+        text-decoration: none;
+        background: #6558c8;
+        color: white;
+        font-size: 13px;
+        font-weight: 600;
+        transition: background 0.2s;
+    }
+
+    .action-button:hover {
+        background: #5145ad;
+    }
+
+    @media (max-width: 560px) {
+        .welcome-card {
+            padding: 23px;
+        }
+
+        h1 {
+            font-size: 26px;
+        }
+
+        .cards {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="welcome-card">
+
+    <div class="tag">
+        {{ 'داشبورد استاد' if site_language == 'fa' else 'Teacher Dashboard' }}
+    </div>
+
+    <h1>
+        {% if site_language == 'fa' %}
+            خوش آمدید، {{ session["first_name"] }}!
+        {% else %}
+            Welcome, {{ session["first_name"] }}!
+        {% endif %}
+    </h1>
+
+    <p>
+        {% if site_language == 'fa' %}
+            بانک سؤالات خود را مدیریت کنید و برای دانشجویانتان آزمون بسازید.
+        {% else %}
+            Manage your question bank and create exams
+            for your students.
+        {% endif %}
+    </p>
+
+</section>
+
+<h2 class="section-title">
+    {{ 'دسترسی سریع' if site_language == 'fa' else 'Quick Actions' }}
+</h2>
+
+<section class="cards">
+
+    <article class="feature-card">
+        <div class="feature-icon">✎</div>
+
+        <h3>
+            {{ 'افزودن سؤال جدید' if site_language == 'fa' else 'Add a New Question' }}
+        </h3>
+
+        <p>
+            {% if site_language == 'fa' %}
+                سؤالات را به بانک سؤالات شخصی خود اضافه کنید و در آزمون‌های آینده از آن‌ها استفاده کنید.
+            {% else %}
+                Add questions to your personal question bank
+                and use them in future exams.
+            {% endif %}
+        </p>
+
+        <a class="action-button" href="{{ url_for('add_question') }}">
+            {{ 'افزودن سؤال' if site_language == 'fa' else 'Add a Question' }}
+        </a>
+    </article>
+
+    <article class="feature-card">
+        <div class="feature-icon">▤</div>
+
+        <h3>
+            {{ 'ساخت آزمون جدید' if site_language == 'fa' else 'Create a New Exam' }}
+        </h3>
+
+        <p>
+            {% if site_language == 'fa' %}
+                با انتخاب سؤالات، سطح دشواری و مدت زمان، یک آزمون بسازید.
+            {% else %}
+                Build an exam by choosing questions,
+                difficulty and duration.
+            {% endif %}
+        </p>
+
+        <a class="action-button" href="{{ url_for('create_exam_page') }}">
+            {{ 'ساخت آزمون' if site_language == 'fa' else 'Create an Exam' }}
+        </a>
+    </article>
+
+</section>
+
+{% endblock %}

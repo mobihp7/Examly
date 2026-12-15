@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="{{ site_language }}" dir="{{ site_direction }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Examly{% endblock %}</title>
+
+    <style>
+        @font-face {
+        font-family: "Vazirmatn";
+        src: url("{{ url_for('static', filename='fonts/Vazirmatn-Regular.woff2') }}") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+    }
+
+    @font-face {
+        font-family: "Vazirmatn";
+        src: url("{{ url_for('static', filename='fonts/Vazirmatn-Bold.woff2') }}") format("woff2");
+        font-weight: 700;
+        font-style: normal;
+    }
+
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f5f4fc;
+            color: #252747;
+        }
+
+        
+        html[lang="fa"] body {
+            font-family: "Vazirmatn", "Segoe UI", Arial, sans-serif;
+        }
+
+        html[lang="en"] body {
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            flex-shrink: 0;
+            background: #6558c8;
+            color: white;
+            padding: 28px 18px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 700;
+            padding: 0 12px 28px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .menu-title {
+            margin: 28px 12px 12px;
+            color: #d9d4ff;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            margin-bottom: 6px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #f4f2ff;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #8175d6;
+            color: white;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .language-switch {
+            padding: 8px 16px;
+            border: 1px solid #dedaf5;
+            border-radius: 8px;
+            background: white;
+            color: #6558c8;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .language-switch:hover {
+            background: #f5f4fc;
+        }
+
+
+        .main-area {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            min-height: 76px;
+            padding: 20px 36px;
+            background: white;
+            border-bottom: 1px solid #ebe9f7;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .topbar-label {
+            color: #777895;
+            font-size: 14px;
+        }
+
+        .username {
+            font-weight: 600;
+            color: #5145ad;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 38px auto;
+            padding: 0 32px;
+        }
+
+        @media (max-width: 760px) {
+            .sidebar {
+                width: 190px;
+                padding: 24px 12px;
+            }
+
+            .topbar {
+                padding: 18px 22px;
+            }
+
+            main {
+                padding: 0 20px;
+                margin-top: 26px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 16px;
+            }
+
+            .logo {
+                padding: 0 8px 16px;
+            }
+
+            .menu-title {
+                margin: 16px 8px 8px;
+            }
+
+            .sidebar nav {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 5px;
+            }
+
+            .nav-link {
+                margin: 0;
+                padding: 11px 9px;
+                font-size: 12px;
+            }
+
+            .sidebar-bottom {
+                margin-top: 12px;
+                padding-top: 12px;
+            }
+
+            .topbar {
+                min-height: auto;
+                padding: 16px 20px;
+            }
+
+            main {
+                padding: 0 16px;
+            }
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    <div class="layout">
+
+        <aside class="sidebar">
+            <div class="logo">✦ Examly</div>
+
+            <div class="menu-title">
+                {{ 'منوی اصلی' if site_language == 'fa' else 'Main Menu' }}
+            </div>
+
+            <nav>
+                <a class="nav-link {% if request.endpoint == 'teacher_dashboard' %}active{% endif %}"
+                   href="{{ url_for('teacher_dashboard') }}">
+                    <span>⌂</span>
+                    {{ 'داشبورد' if site_language == 'fa' else 'Dashboard' }}
+                </a>
+
+                <a class="nav-link {% if request.endpoint == 'create_exam_page' %}active{% endif %}"
+                   href="{{ url_for('create_exam_page') }}">
+                    <span>＋</span>
+                    
+                    {{ 'ساخت آزمون جدید' if site_language == 'fa' else 'Create New Exam' }}
+                </a>
+
+                <a class="nav-link {% if request.endpoint == 'teacher_exams' %}active{% endif %}"
+                   href="{{ url_for('teacher_exams') }}">
+                    <span>▤</span>
+                    {{ 'آزمون‌های من' if site_language == 'fa' else 'My Exams' }}
+                </a>
+
+                <a class="nav-link {% if request.endpoint == 'teacher_results' %}active{% endif %}"
+                   href="{{ url_for('teacher_results') }}">
+                    <span>▥</span>
+                    {{ 'نتایج دانشجویان' if site_language == 'fa' else 'Student Results' }}
+                </a>
+
+                <a class="nav-link {% if request.endpoint == 'teacher_question_bank' %}active{% endif %}"
+                   href="{{ url_for('teacher_question_bank') }}">
+                    <span>▤</span>
+                    {{ 'بانک سؤالات' if site_language == 'fa' else 'Question Bank' }}
+                </a>
+
+                <a class="nav-link {% if request.endpoint == 'add_question' %}active{% endif %}"
+                   href="{{ url_for('add_question') }}">
+                    <span>✎</span>
+                    {{ 'افزودن سؤال جدید' if site_language == 'fa' else 'Add New Question' }}
+                </a>
+                <a class="nav-link {% if request.endpoint == 'user_information' %}active{% endif %}"
+                    href="{{ url_for('user_information') }}">
+                        <span>♙</span>
+                        {{ 'اطلاعات کاربری' if site_language == 'fa' else 'User Information' }}
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a class="nav-link"
+                   href="{{ url_for('logout') }}">
+                    <span>↪</span>
+                    {{ 'خروج' if site_language == 'fa' else 'Log out' }}
+                </a>
+            </div>
+        </aside>
+
+        <div class="main-area">
+
+            <header class="topbar">
+                <span class="topbar-label">
+                    {{ 'فضای کاری استاد' if site_language == 'fa' else 'Teacher Workspace' }}
+                </span>
+
+                <a class="language-switch"
+                href="{{ url_for('set_language', language='en' if site_language == 'fa' else 'fa') }}">
+                    {{ 'English' if site_language == 'fa' else 'فارسی' }}
+                </a>
+            </header>
+
+            <main>
+                {% block content %}{% endblock %}
+            </main>
+
+        </div>
+    </div>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

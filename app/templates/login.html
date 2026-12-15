@@ -1,0 +1,451 @@
+
+<!DOCTYPE html>
+<html lang="{{ 'fa' if site_language == 'fa' else 'en' }}"
+      dir="{{ 'rtl' if site_language == 'fa' else 'ltr' }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {{ 'ورود | Examly' if site_language == 'fa' else 'Login | Examly' }}
+    </title>
+
+    <style>
+        @font-face {
+            font-family: "Vazirmatn";
+            src: url("{{ url_for('static', filename='fonts/Vazirmatn-Regular.woff2') }}") format("woff2");
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: "Vazirmatn";
+            src: url("{{ url_for('static', filename='fonts/Vazirmatn-Bold.woff2') }}") format("woff2");
+            font-weight: 700;
+            font-style: normal;
+        }
+
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background-color: #f5f4fc;
+            color: #292640;
+            display: flex;
+            flex-direction: column;
+            direction: {{ 'rtl' if site_language == 'fa' else 'ltr' }};
+        }
+
+        
+        html[lang="fa"] body {
+            font-family: "Vazirmatn", "Segoe UI", Arial, sans-serif;
+        }
+
+        html[lang="en"] body {
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+
+        header {
+            background-color: white;
+            padding: 22px 8%;
+            border-bottom: 2px solid #eceaf7;
+            direction: ltr;
+            text-align: left;
+        }
+
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .logo {
+            color: #6558c8;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .language-switch {
+            padding: 8px 16px;
+            border: 1px solid #dedaf5;
+            border-radius: 8px;
+            background: white;
+            color: #6558c8;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .language-switch:hover {
+            background: #f5f4fc;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 35px 20px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 430px;
+            background-color: white;
+            padding: 36px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(70, 55, 130, 0.08);
+        }
+
+        .role-indicator {
+            width: 48px;
+            height: 5px;
+            background-color: #6558c8;
+            border-radius: 5px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin: 0 0 10px;
+        }
+
+        .subtitle {
+            color: #77738b;
+            line-height: 1.6;
+            margin: 0 0 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #dcd9eb;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 15px;
+            color: #292640;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus {
+            border-color: #6558c8;
+            box-shadow: 0 0 0 3px rgba(101, 88, 200, 0.12);
+        }
+
+        #username {
+            direction: ltr;
+            text-align: left;
+        }
+
+        .error-message {
+            background-color: #fff0f0;
+            color: #bd3030;
+            border: 1px solid #ffd4d4;
+            padding: 12px 14px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .success-message {
+            background-color: #edf9f0;
+            color: #24733b;
+            border: 1px solid #ccebd4;
+            padding: 12px 14px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background-color: #6558c8;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-family: inherit;
+        }
+
+        .login-button:hover {
+            background-color: #5144b2;
+        }
+
+        .register-text {
+            margin-top: 24px;
+            text-align: center;
+            color: #77738b;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        a {
+            color: #6558c8;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 22px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .forgot-password {
+            display: block;
+            width: fit-content;
+            margin: 8px 0 18px auto;
+            color: #6c55b5;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+
+        .password-wrapper {
+            position: relative;
+            direction: ltr;
+        }
+
+        .password-wrapper input {
+            padding-right: 48px;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            padding: 4px;
+            cursor: pointer;
+            color: #77738b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toggle-password:hover {
+            color: #6558c8;
+        }
+
+        .toggle-password svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 26px 22px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-content">
+            <span class="logo">✦ Examly</span>
+
+            <a class="language-switch"
+               href="{{ url_for('set_language', language='en' if site_language == 'fa' else 'fa') }}">
+                {{ 'English' if site_language == 'fa' else 'فارسی' }}
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <section class="login-card">
+
+            <div class="role-indicator"></div>
+
+            {% if role == "teacher" %}
+
+                <h1>
+                    {{ 'ورود استاد' if site_language == 'fa' else 'Teacher Login' }}
+                </h1>
+
+                <p class="subtitle">
+                    {{ 'خوش آمدید! برای مدیریت سؤالات و آزمون‌های خود وارد شوید.'
+                    if site_language == 'fa'
+                    else 'Welcome back! Log in to manage your questions and exams.' }}
+                </p>
+
+            {% else %}
+
+                <h1>
+                    {{ 'ورود دانشجو' if site_language == 'fa' else 'Student Login' }}
+                </h1>
+
+                <p class="subtitle">
+                    {{ 'خوش آمدید! برای ادامه مسیر یادگیری خود وارد شوید.'
+                    if site_language == 'fa'
+                    else 'Welcome back! Log in to continue your learning journey.' }}
+                </p>
+
+            {% endif %}
+
+            {% if message %}
+                <p class="success-message" dir="auto">{{ message }}</p>
+            {% endif %}
+
+            {% if error %}
+                <p class="error-message" dir="auto">{{ error }}</p>
+            {% endif %}
+
+            <form method="post">
+
+                <div class="form-group">
+                    <label for="username">
+                        {{ 'نام کاربری' if site_language == 'fa' else 'Username' }}
+                    </label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        autocomplete="off"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">
+                        {{ 'رمز عبور' if site_language == 'fa' else 'Password' }}
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            aria-label="{{ 'نمایش رمز عبور' if site_language == 'fa' else 'Show password' }}"
+                            aria-controls="password"
+                            aria-pressed="false"
+                            onclick="togglePassword('password', this)"
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+
+                    </div>
+                </div>
+
+                <a class="forgot-password"
+                   href="{{ url_for('forgot_password') }}">
+                    {{ 'رمز عبور خود را فراموش کرده‌اید؟'
+                    if site_language == 'fa'
+                    else 'Forgot Password?' }}
+                </a>
+
+                <button class="login-button" type="submit">
+                    {{ 'ورود' if site_language == 'fa' else 'Log In' }}
+                </button>
+
+            </form>
+
+            <p class="register-text">
+                {{ 'حساب کاربری ندارید؟'
+                if site_language == 'fa'
+                else "Don't have an account?" }}
+
+                <a href="{{ url_for('register', role=role) }}">
+                    {{ 'ثبت‌نام کنید' if site_language == 'fa' else 'Register here' }}
+                </a>
+            </p>
+
+            <a class="back-link" href="/">
+                {{ 'بازگشت به صفحه اصلی'
+                if site_language == 'fa'
+                else 'Back to Home' }}
+            </a>
+
+        </section>
+    </main>
+
+    <script>
+        function togglePassword(inputId, button) {
+            const passwordInput = document.getElementById(inputId);
+
+            const isHidden = passwordInput.type === "password";
+
+            passwordInput.type = isHidden ? "text" : "password";
+
+            button.setAttribute("aria-pressed", String(isHidden));
+
+            button.setAttribute(
+                "aria-label",
+                isHidden
+                    ? "{{ 'مخفی کردن رمز عبور' if site_language == 'fa' else 'Hide password' }}"
+                    : "{{ 'نمایش رمز عبور' if site_language == 'fa' else 'Show password' }}"
+            );
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,554 @@
+
+<!DOCTYPE html>
+<html lang="{{ site_language }}" dir="{{ site_direction }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {{ 'جست‌وجوی استاد - Examly' if site_language == 'fa' else 'Find a Teacher - Examly' }}
+    </title>
+
+    <style>
+        @font-face {
+            font-family: "Vazirmatn";
+            src: url("{{ url_for('static', filename='fonts/Vazirmatn-Regular.woff2') }}") format("woff2");
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: "Vazirmatn";
+            src: url("{{ url_for('static', filename='fonts/Vazirmatn-Bold.woff2') }}") format("woff2");
+            font-weight: 700;
+            font-style: normal;
+        }
+
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0 18px 30px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f5f4fc;
+            color: #252747;
+        }
+
+        
+        html[lang="fa"] body {
+            font-family: "Vazirmatn", "Segoe UI", Arial, sans-serif;
+        }
+
+        html[lang="en"] body {
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+
+        /* Header */
+        header {
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            border-bottom: 2px solid #eceaf7;
+            margin: 0 -18px;
+        }
+
+        .logo {
+            color: #6558c8;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .header-label {
+            font-size: 13px;
+            color: #777895;
+        }
+
+        .language-switch {
+            padding: 8px 16px;
+            border: 1px solid #dedaf5;
+            border-radius: 8px;
+            background: white;
+            color: #6558c8;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .language-switch:hover {
+            background: #f5f4fc;
+        }
+
+        main {
+            max-width: 760px;
+            margin: 35px auto 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            margin-bottom: 22px;
+            border: 1px solid #ebe9f7;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(52, 45, 110, 0.05);
+        }
+
+        h1, h2 {
+            margin-top: 12px;
+        }
+
+        p {
+            color: #777895;
+            line-height: 1.7;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dcd9ef;
+            border-radius: 9px;
+            font-size: 15px;
+            color: #252747;
+            background: #ffffff;
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: 2px solid #c8c0ff;
+            border-color: #6558c8;
+            
+        }
+
+        button {
+            margin-top: 14px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 9px;
+            background: #6558c8;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background: #5145ad;
+        }
+
+        .error {
+            color: #b4233b;
+            background: #fff0f2;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .exam {
+            padding: 18px 0;
+            border-bottom: 1px solid #eeeaf8;
+        }
+
+        .exam:last-child {
+            border-bottom: none;
+        }
+
+        .details {
+            font-size: 14px;
+        }
+
+        .start-button {
+            display: inline-block;
+            margin-top: 5px;
+            padding: 10px 15px;
+            background: #6558c8;
+            color: white;
+            text-decoration: none;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.2s;
+            font-family: inherit;
+        }
+
+        .start-button:hover {
+            background: #5145ad;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 4px;
+            color: #6558c8;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .back:hover {
+            text-decoration: underline;
+        }
+
+
+
+        .search-wrapper {
+            position: relative;
+        }
+
+        .suggestions {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            margin-top: 5px;
+            background: white;
+            border: 1px solid #dedaf5;
+            border-radius: 9px;
+            box-shadow: 0 5px 15px rgba(52, 45, 110, 0.08);
+            max-height: 220px;
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        .suggestion-item {
+            display: block;
+            width: 100%;
+            margin: 0;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 0;
+            background: white;
+            color: #252747;
+            text-align: start;
+            font-family: inherit;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .suggestion-item:hover {
+            background: #f5f4fc;
+            color: #6558c8;
+        }
+
+        .suggestion-message {
+            padding: 12px 15px;
+            margin: 0;
+            font-size: 13px;
+        }
+
+
+        @media (max-width: 560px) {
+            header {
+                padding: 18px 22px;
+            }
+
+            .logo {
+                font-size: 21px;
+            }
+
+            .header-label {
+                font-size: 11px;
+            }
+
+            .header-actions {
+                gap: 8px;
+            }
+
+            .language-switch {
+                padding: 7px 10px;
+                font-size: 12px;
+                font-family: inherit;
+            }
+
+            main {
+                margin-top: 25px;
+            }
+
+            .card {
+                padding: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header dir="ltr">
+        <div class="logo">✦ Examly</div>
+
+        <div class="header-actions">
+
+            <div class="header-label">
+                {{ 'فضای کاری دانشجو' if site_language == 'fa' else 'STUDENT WORKSPACE' }}
+            </div>
+
+            <a class="language-switch"
+                href="{{ url_for('set_language', language='en' if site_language == 'fa' else 'fa') }}">
+                    {{ 'English' if site_language == 'fa' else 'فارسی' }}
+            </a>
+
+        </div>
+    </header>
+
+    <main>
+
+        <!-- Teacher Search -->
+        <section class="card">
+
+            <h1>
+                {{ 'جست‌وجوی استاد' if site_language == 'fa' else 'Find a Teacher' }}
+            </h1>
+
+            <p>
+                {% if site_language == 'fa' %}
+                    برای مشاهده آزمون‌های استاد، نام کاربری او را جست‌وجو کنید.
+                {% else %}
+                    Search for a teacher by username to view their exams.
+                {% endif %}
+            </p>
+
+            
+            <form method="POST" id="teacher-search-form">
+
+                <label for="username">
+                    {{ 'نام کاربری استاد' if site_language == 'fa' else "Teacher's username" }}
+                </label>
+
+                <div class="search-wrapper">
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        dir="{{ site_direction }}"
+                        placeholder="{{ 'نام کاربری را وارد کنید' if site_language == 'fa' else 'Enter username' }}"
+                        value="{{ request.form.get('username', '') }}"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <div id="suggestions" class="suggestions"></div>
+
+                </div>
+
+                <button type="submit">
+                    {{ 'جست‌وجو' if site_language == 'fa' else 'Search' }}
+                </button>
+
+            </form>
+
+
+            {% if error %}
+                <p class="error">{{ error }}</p>
+            {% endif %}
+
+        </section>
+
+        <!-- Teacher and Available Exams -->
+        {% if teacher %}
+
+            <section class="card">
+
+                <h2>
+                    {% if site_language == 'fa' %}
+                        استاد: {{ teacher.username }}
+                    {% else %}
+                        Teacher: {{ teacher.username }}
+                    {% endif %}
+                </h2>
+
+                <h3>
+                    {{ 'آزمون‌های موجود' if site_language == 'fa' else 'Available Exams' }}
+                </h3>
+
+                {% if exams %}
+
+                    {% for exam in exams %}
+
+                        <article class="exam">
+
+                            <h3>{{ exam.title }}</h3>
+
+                            {% if exam.description %}
+                                <p>{{ exam.description }}</p>
+                            {% endif %}
+
+                            <p class="details">
+                                {% if site_language == 'fa' %}
+                                    تعداد سؤالات: {{ exam.question_count }}
+                                    · مدت آزمون: {{ exam.duration_minutes }} دقیقه
+                                {% else %}
+                                    Questions: {{ exam.question_count }}
+                                    · Duration: {{ exam.duration_minutes }} minutes
+                                {% endif %}
+                            </p>
+
+                            <p class="details">
+                                {% if site_language == 'fa' %}
+                                    دسته‌بندی: {{ exam.category or 'همه دسته‌بندی‌ها' }}
+                                    · سطح دشواری: {{ exam.difficulty or 'همه سطوح' }}
+                                {% else %}
+                                    Category: {{ exam.category or 'All categories' }}
+                                    · Difficulty: {{ exam.difficulty or 'All levels' }}
+                                {% endif %}
+                            </p>
+
+                            <a
+                                class="start-button"
+                                href="{{ url_for('start_exam', exam_id=exam.id) }}"
+                            >
+                                {{ 'شروع آزمون' if site_language == 'fa' else 'Start Exam' }}
+                            </a>
+
+                        </article>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p>
+                        {% if site_language == 'fa' %}
+                            این استاد هنوز هیچ آزمونی ایجاد نکرده است.
+                        {% else %}
+                            This teacher hasn't created any exams yet.
+                        {% endif %}
+                    </p>
+
+                {% endif %}
+
+            </section>
+
+        {% endif %}
+
+        <!-- Back to Dashboard -->
+        <a class="back" href="{{ url_for('student_dashboard') }}">
+            {% if site_language == 'fa' %}
+                → بازگشت به داشبورد
+            {% else %}
+                ← Back to Dashboard
+            {% endif %}
+        </a>
+
+    </main>
+
+
+    <script>
+        const usernameInput = document.getElementById("username");
+        const suggestionsBox = document.getElementById("suggestions");
+        const searchForm = document.getElementById("teacher-search-form");
+
+        let searchTimeout;
+        let latestRequest = 0;
+
+        usernameInput.addEventListener("input", function () {
+
+            clearTimeout(searchTimeout);
+
+            const query = this.value.trim();
+
+            if (!query) {
+                suggestionsBox.style.display = "none";
+                suggestionsBox.innerHTML = "";
+                return;
+            }
+
+            searchTimeout = setTimeout(async function () {
+
+                const requestId = ++latestRequest;
+
+                try {
+                    const response = await fetch(
+                        `{{ url_for('teacher_suggestions') }}?q=${encodeURIComponent(query)}`
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("Search failed");
+                    }
+
+                    const teachers = await response.json();
+
+                    if (requestId !== latestRequest ||
+                        usernameInput.value.trim() !== query) {
+                        return;
+                    }
+
+                    suggestionsBox.innerHTML = "";
+
+                    if (teachers.length === 0) {
+
+                        const message = document.createElement("p");
+                        message.className = "suggestion-message";
+                        message.textContent =
+                            "{{ 'استادی پیدا نشد.' if site_language == 'fa' else 'No teachers found.' }}";
+
+                        suggestionsBox.appendChild(message);
+
+                    } else {
+
+                        teachers.forEach(function (teacher) {
+
+                            const item = document.createElement("button");
+
+                            item.type = "button";
+                            item.className = "suggestion-item";
+                            item.textContent = teacher.username;
+
+                            item.addEventListener("click", function () {
+                                usernameInput.value = teacher.username;
+                                suggestionsBox.style.display = "none";
+                                searchForm.requestSubmit();
+                            });
+
+                            suggestionsBox.appendChild(item);
+                        });
+                    }
+
+                    suggestionsBox.style.display = "block";
+
+                } catch (error) {
+                    console.error("Teacher search error:", error);
+                    suggestionsBox.style.display = "none";
+                }
+
+            }, 250);
+
+        });
+
+        document.addEventListener("click", function (event) {
+            if (!event.target.closest(".search-wrapper")) {
+                suggestionsBox.style.display = "none";
+            }
+        });
+
+        usernameInput.addEventListener("focus", function () {
+            if (suggestionsBox.children.length > 0 && this.value.trim()) {
+                suggestionsBox.style.display = "block";
+            }
+        });
+    </script>
+    </body>
+    </html>
+
+</body>
+</html>

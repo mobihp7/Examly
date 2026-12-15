@@ -1,0 +1,434 @@
+
+<!DOCTYPE html>
+<html lang="{{ site_language }}" dir="{{ site_direction }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'نتیجه آزمون' if site_language == 'fa' else 'Exam Result' }}</title>
+
+    <style>
+        @font-face {
+            font-family: "Vazirmatn";
+            src: url("{{ url_for('static', filename='fonts/Vazirmatn-Regular.woff2') }}") format("woff2");
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: "Vazirmatn";
+            src: url("{{ url_for('static', filename='fonts/Vazirmatn-Bold.woff2') }}") format("woff2");
+            font-weight: 700;
+            font-style: normal;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0 35px 35px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f5f4fc;
+            color: #252747;
+            min-height: 100vh;
+        }
+
+        html[lang="fa"] body {
+            font-family: "Vazirmatn", "Segoe UI", Arial, sans-serif;
+        }
+
+        html[lang="en"] body {
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        /* Header */
+
+        header {
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            border-bottom: 2px solid #eceaf7;
+            margin: 0 -35px 35px;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            color: #6558c8;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .header-label {
+            font-size: 13px;
+            color: #777895;
+        }
+
+        .language-switch {
+            padding: 8px 16px;
+            border: 1px solid #dedaf5;
+            border-radius: 8px;
+            background: white;
+            color: #6558c8;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .language-switch:hover {
+            background: #f5f4fc;
+        }
+
+        /* Main Content */
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .result-card,
+        .question-card {
+            background: white;
+            padding: 30px;
+            margin-bottom: 22px;
+            border-radius: 20px;
+            border: 1px solid #ebe9f7;
+            box-shadow: 0 12px 35px rgba(52, 45, 110, 0.06);
+        }
+
+        h1, h2 {
+            color: #6558c8;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-top: 0;
+        }
+
+        h2 {
+            font-size: 21px;
+            margin-top: 0;
+        }
+
+        p {
+            color: #777895;
+            line-height: 1.7;
+        }
+
+        .question-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .question-heading h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #252747;
+        }
+
+        .question-text {
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 4px;
+            color: #252747;
+        }
+
+        .option {
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ebe9f7;
+            border-radius: 10px;
+            background-color: #ffffff;
+            color: #252747;
+        }
+
+        .option.correct {
+            background-color: #e9f8ef;
+            border-color: #8bd4a6;
+            color: #166534;
+        }
+
+        .option.wrong {
+            background-color: #fff0f0;
+            border-color: #f0aaaa;
+            color: #991b1b;
+        }
+
+        .option-label {
+            font-weight: bold;
+            margin-inline-start: 6px;
+        }
+
+        .question-divider {
+            border: none;
+            border-top: 2px solid #eceaf7;
+            margin: 28px 0;
+        }
+
+        .unanswered {
+            display: inline-block;
+            color: #92400e;
+            background-color: #fef3c7;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 11px 16px;
+            border-radius: 9px;
+            text-decoration: none;
+            background: #6558c8;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        .back-button:hover {
+            background: #5145ad;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 560px) {
+            body {
+                padding: 0 16px 20px;
+            }
+
+            header {
+                padding: 18px 22px;
+                margin: 0 -16px 25px;
+            }
+
+            .logo {
+                font-size: 21px;
+            }
+
+            .header-label {
+                font-size: 11px;
+            }
+
+            .header-actions {
+                gap: 8px;
+            }
+
+            .language-switch {
+                padding: 7px 10px;
+                font-size: 12px;
+            }
+
+            .result-card,
+            .question-card {
+                padding: 23px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <header dir="ltr">
+        <div class="logo">✦ Examly</div>
+
+        <div class="header-actions">
+            <div class="header-label" dir="{{ site_direction }}">
+                {{ 'فضای کاری دانشجو' if site_language == 'fa' else 'STUDENT WORKSPACE' }}
+            </div>
+
+            <a class="language-switch"
+               href="{{ url_for('set_language', language='en' if site_language == 'fa' else 'fa') }}">
+                {{ 'English' if site_language == 'fa' else 'فارسی' }}
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <div class="result-card">
+
+            <h1>
+                {{ 'نتیجه آزمون' if site_language == 'fa' else 'Exam Result' }}
+            </h1>
+
+            <p>
+                {{ 'تعداد کل سؤالات:' if site_language == 'fa' else 'Total questions:' }}
+                {{ result["total"] }}
+            </p>
+
+            <p>
+                {{ 'پاسخ‌های صحیح:' if site_language == 'fa' else 'Correct answers:' }}
+                {{ result["score"] }}
+            </p>
+
+            <p>
+                {{ 'پاسخ‌های اشتباه:' if site_language == 'fa' else 'Incorrect answers:' }}
+                {{ result["incorrect"] }}
+            </p>
+
+            <p>
+                {{ 'سؤالات بدون پاسخ:' if site_language == 'fa' else 'Unanswered:' }}
+                {{ result["unanswered"] }}
+            </p>
+
+            <p>
+                {{ 'درصد نهایی:' if site_language == 'fa' else 'Percentage:' }}
+                {{ result["percentage"] }}%
+            </p>
+
+        </div>
+
+        <div class="question-card">
+
+            <h2>
+                {{ 'بررسی پاسخ‌ها' if site_language == 'fa' else 'Review Your Answers' }}
+            </h2>
+
+            
+            {% for item in answer_review %}
+
+                <div class="question-heading">
+                    <h3>
+                        {{ 'سؤال' if site_language == 'fa' else 'Question' }}
+                        {{ loop.index }}
+                    </h3>
+                </div>
+
+                <p class="question-text" dir="{{ 'rtl' if language == 'fa' else 'ltr' }}">
+                    {{ item["question"] }}
+                </p>
+
+                {% if item["selected_answer"] is none or not item["selected_answer"].strip() %}
+                    <p class="unanswered">
+                        {{ 'بدون پاسخ' if site_language == 'fa' else 'Not answered' }}
+                    </p>
+                {% endif %}
+
+                {% if item["question_type"] == 'multiple_choice' %}
+
+                    {% for option in item["options"] %}
+
+                        {% if option == item["correct_answer"] %}
+
+                            <div class="option correct" dir="{{ 'rtl' if language == 'fa' else 'ltr' }}">
+                                {{ option }}
+
+                                <span class="option-label">
+                                    ✓ {{ 'پاسخ صحیح' if site_language == 'fa' else 'Correct answer' }}
+                                </span>
+
+                                {% if option == item["selected_answer"] %}
+                                    <span class="option-label">
+                                        ({{ 'پاسخ شما' if site_language == 'fa' else 'Your answer' }})
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                        {% elif option == item["selected_answer"] %}
+
+                            <div class="option wrong" dir="{{ 'rtl' if language == 'fa' else 'ltr' }}">
+                                {{ option }}
+
+                                <span class="option-label">
+                                    ✗ {{ 'پاسخ شما' if site_language == 'fa' else 'Your answer' }}
+                                </span>
+                            </div>
+
+                        {% else %}
+
+                            <div class="option" dir="{{ 'rtl' if language == 'fa' else 'ltr' }}">
+                                {{ option }}
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                {% elif item["question_type"] == 'true_false' %}
+
+                    <div class="option {{ 'correct' if item['correct_answer'] == 'true' else '' }}">
+                        {{ 'درست' if site_language == 'fa' else 'True' }}
+
+                        {% if item["correct_answer"] == 'true' %}
+                            <span class="option-label">
+                                ✓ {{ 'پاسخ صحیح' if site_language == 'fa' else 'Correct answer' }}
+                            </span>
+                        {% endif %}
+
+                        {% if item["selected_answer"] == 'true' %}
+                            <span class="option-label">
+                                ({{ 'پاسخ شما' if site_language == 'fa' else 'Your answer' }})
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="option {{ 'correct' if item['correct_answer'] == 'false' else '' }} {{ 'wrong' if item['selected_answer'] == 'false' and item['correct_answer'] != 'false' else '' }}">
+                        {{ 'نادرست' if site_language == 'fa' else 'False' }}
+
+                        {% if item["correct_answer"] == 'false' %}
+                            <span class="option-label">
+                                ✓ {{ 'پاسخ صحیح' if site_language == 'fa' else 'Correct answer' }}
+                            </span>
+                        {% endif %}
+
+                        {% if item["selected_answer"] == 'false' %}
+                            <span class="option-label">
+                                ({{ 'پاسخ شما' if site_language == 'fa' else 'Your answer' }})
+                            </span>
+                        {% endif %}
+                    </div>
+
+                {% elif item["question_type"] == 'fill_blank' %}
+
+                    <div class="option {{ 'correct' if item['is_correct'] else 'wrong' if item['selected_answer'] else '' }}"
+                        dir="auto">
+
+                        <strong>
+                            {{ 'پاسخ شما:' if site_language == 'fa' else 'Your answer:' }}
+                        </strong>
+
+                        {{ item["selected_answer"] if item["selected_answer"] else ('بدون پاسخ' if site_language == 'fa' else 'Not answered') }}
+                    </div>
+
+                    <div class="option correct" dir="auto">
+                        <strong>
+                            {{ 'پاسخ صحیح:' if site_language == 'fa' else 'Correct answer:' }}
+                        </strong>
+
+                        {{ item["correct_answer"] }}
+                    </div>
+
+                {% endif %}
+
+                <hr class="question-divider">
+
+            {% endfor %}
+
+
+            <a href="{{ url_for('home') }}" class="back-button">
+                {{ 'بازگشت به صفحه اصلی' if site_language == 'fa' else 'Back to Home' }}
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

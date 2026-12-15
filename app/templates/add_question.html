@@ -1,0 +1,468 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {% if is_edit %}
+        {{ 'ویرایش سؤال' if site_language == 'fa' else 'Edit Question' }}
+    {% else %}
+        {{ 'افزودن سؤال' if site_language == 'fa' else 'Add Question' }}
+    {% endif %}
+    | Examly
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    .form-card {
+        max-width: 720px;
+        margin: 0 auto;
+        background: white;
+        padding: 32px;
+        border: 1px solid #ebe9f7;
+        border-radius: 20px;
+        box-shadow: 0 8px 30px rgba(70, 55, 130, 0.05);
+    }
+
+    h1 {
+        margin: 0 0 10px;
+        font-size: 28px;
+    }
+
+    .subtitle {
+        color: #777895;
+        line-height: 1.6;
+        margin-bottom: 28px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #dcd9eb;
+        border-radius: 9px;
+        font-family: inherit;
+        font-size: 15px;
+        color: #292640;
+        background: white;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-group textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        border-color: #6558c8;
+        box-shadow: 0 0 0 3px rgba(101, 88, 200, 0.12);
+    }
+
+    h2 {
+        font-size: 18px;
+        margin: 28px 0 18px;
+    }
+
+    .options-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 16px;
+    }
+
+    .error-message {
+        background: #fff0f0;
+        color: #bd3030;
+        border: 1px solid #ffd4d4;
+        padding: 12px 14px;
+        border-radius: 9px;
+        margin-bottom: 22px;
+        line-height: 1.5;
+    }
+
+    .save-button {
+        width: 100%;
+        margin-top: 10px;
+        padding: 14px;
+        border: none;
+        border-radius: 10px;
+        background: #6558c8;
+        color: white;
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .save-button:hover {
+        background: #5144b2;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 22px;
+        color: #6558c8;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+
+    .cancel-button {
+        display: block;
+        width: 100%;
+        margin-top: 12px;
+        padding: 13px;
+        border: 1px solid #dcd9eb;
+        border-radius: 10px;
+        background: white;
+        color: #6558c8;
+        text-align: center;
+        text-decoration: none;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        box-sizing: border-box;
+        transition: background 0.2s;
+    }
+
+    .cancel-button:hover {
+        background: #f5f4fc;
+    }
+
+    @media (max-width: 520px) {
+        .form-card {
+            padding: 22px 18px;
+        }
+
+        h1 {
+            font-size: 24px;
+        }
+
+        .options-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="form-card">
+
+    <h1>
+        {% if is_edit %}
+            {{ 'ویرایش سؤال' if site_language == 'fa' else 'Edit Question' }}
+        {% else %}
+            {{ 'افزودن سؤال جدید' if site_language == 'fa' else 'Add a New Question' }}
+        {% endif %}
+    </h1>
+
+    <p class="subtitle">
+        {% if is_edit %}
+            {% if site_language == 'fa' %}
+                اطلاعات سؤال خود را ویرایش کنید.
+            {% else %}
+                Update the information of your question.
+            {% endif %}
+        {% else %}
+            {% if site_language == 'fa' %}
+                با تکمیل اطلاعات زیر، یک سؤال به بانک سؤالات خود اضافه کنید.
+            {% else %}
+                Create a question for your question bank by filling in the details below.
+            {% endif %}
+        {% endif %}
+    </p>
+
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+
+        <!-- Question Language -->
+        <div class="form-group">
+            <label for="language">
+                {{ 'زبان سؤال' if site_language == 'fa' else 'Question Language' }}
+            </label>
+
+            <select id="language" name="language" required>
+                <option value="en"
+                    {% if request.form.get('language', question_data.language if question_data else 'en') == 'en' %}selected{% endif %}>
+                    English
+                </option>
+
+                <option value="fa"
+                    {% if request.form.get('language', question_data.language if question_data else 'en') == 'fa' %}selected{% endif %}>
+                    فارسی (Persian)
+                </option>
+            </select>
+        </div>
+
+        <!-- Question Type -->
+        <div class="form-group">
+            <label for="question_type">
+                {{ 'نوع سؤال' if site_language == 'fa' else 'Question Type' }}
+            </label>
+
+            <select id="question_type" name="question_type" required>
+
+                <option value="multiple_choice"
+                    {% if request.form.get('question_type', question_data.question_type if question_data else 'multiple_choice') == 'multiple_choice' %}selected{% endif %}>
+                    {{ 'چندگزینه‌ای' if site_language == 'fa' else 'Multiple Choice' }}
+                </option>
+
+                <option value="true_false"
+                    {% if request.form.get('question_type', question_data.question_type if question_data else 'multiple_choice') == 'true_false' %}selected{% endif %}>
+                    {{ 'درست / نادرست' if site_language == 'fa' else 'True / False' }}
+                </option>
+
+                <option value="fill_blank"
+                    {% if request.form.get('question_type', question_data.question_type if question_data else 'multiple_choice') == 'fill_blank' %}selected{% endif %}>
+                    {{ 'جای خالی' if site_language == 'fa' else 'Fill in the Blank' }}
+                </option>
+
+            </select>
+        </div>
+
+        <!-- Question Text -->
+        <div class="form-group">
+            <label for="question">
+                {{ 'متن سؤال' if site_language == 'fa' else 'Question' }}
+            </label>
+
+            <textarea id="question" name="question" required>{{ request.form.get('question', question_data.question if question_data else '') }}</textarea>
+        </div>
+
+        <!-- Multiple Choice Section -->
+        <div id="multiple-choice-section" class="question-type-section">
+
+            <h2>
+                {{ 'گزینه‌های پاسخ' if site_language == 'fa' else 'Answer Options' }}
+            </h2>
+
+            <div class="options-grid">
+
+                {% for i in range(1, 5) %}
+                <div class="form-group">
+                    <label for="option{{ i }}">
+                        {{ 'گزینه' if site_language == 'fa' else 'Option' }} {{ i }}
+                    </label>
+
+                    <input
+                        type="text"
+                        id="option{{ i }}"
+                        name="option{{ i }}"
+                        data-required="true"
+                        value="{{ request.form.get('option' ~ i, question_data.options[i-1] if question_data and question_data.question_type == 'multiple_choice' else '') }}"
+                    >
+                </div>
+                {% endfor %}
+
+            </div>
+
+            <div class="form-group">
+                <label for="mc-answer">
+                    {{ 'پاسخ صحیح' if site_language == 'fa' else 'Correct Answer' }}
+                </label>
+
+                <select id="mc-answer" name="answer" data-required="true">
+
+                    <option value="">
+                        {{ 'پاسخ صحیح را انتخاب کنید' if site_language == 'fa' else 'Select the correct answer' }}
+                    </option>
+
+                    {% for i in range(1, 5) %}
+                        <option
+                            value="option{{ i }}"
+                            {% if request.form.get('answer') == 'option' ~ i
+                                or (not request.form and selected_answer_index == i) %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ 'گزینه' if site_language == 'fa' else 'Option' }} {{ i }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+        </div>
+
+        <!-- True / False Section -->
+        <div id="true-false-section" class="question-type-section" hidden>
+
+            <div class="form-group">
+                <label for="tf-answer">
+                    {{ 'پاسخ صحیح' if site_language == 'fa' else 'Correct Answer' }}
+                </label>
+
+                <select id="tf-answer" name="answer" data-required="true">
+
+                    <option value="">
+                        {{ 'پاسخ صحیح را انتخاب کنید' if site_language == 'fa' else 'Select the correct answer' }}
+                    </option>
+
+                    <option value="true"
+                        {% if request.form.get('answer', question_data.answer if question_data and question_data.question_type == 'true_false' else '') == 'true' %}selected{% endif %}>
+                        {{ 'درست' if site_language == 'fa' else 'True' }}
+                    </option>
+
+                    <option value="false"
+                        {% if request.form.get('answer', question_data.answer if question_data and question_data.question_type == 'true_false' else '') == 'false' %}selected{% endif %}>
+                        {{ 'نادرست' if site_language == 'fa' else 'False' }}
+                    </option>
+
+                </select>
+            </div>
+
+        </div>
+
+        <!-- Fill in the Blank Section -->
+        <div id="fill-blank-section" class="question-type-section" hidden>
+
+            <div class="form-group">
+                <label for="blank-answer">
+                    {{ 'پاسخ مورد انتظار' if site_language == 'fa' else 'Expected Answer' }}
+                </label>
+
+                <input
+                    type="text"
+                    id="blank-answer"
+                    name="blank_answer"
+                    data-required="true"
+                    placeholder="{{ 'پاسخ صحیح را وارد کنید' if site_language == 'fa' else 'Enter the expected answer' }}"
+                    value="{{ request.form.get('blank_answer', question_data.answer if question_data and question_data.question_type == 'fill_blank' else '') }}"
+                >
+            </div>
+
+        </div>
+
+        <!-- Category -->
+        <div class="form-group">
+            <label for="category">
+                {{ 'دسته‌بندی' if site_language == 'fa' else 'Category' }}
+            </label>
+
+            <input
+                type="text"
+                id="category"
+                name="category"
+                placeholder="{{ 'مثلاً پایتون، ریاضی، جغرافیا' if site_language == 'fa' else 'e.g. Python, Math, Geography' }}"
+                value="{{ request.form.get('category', question_data.category if question_data else '') }}"
+                required
+            >
+        </div>
+
+        <!-- Difficulty -->
+        <div class="form-group">
+            <label for="difficulty">
+                {{ 'سطح دشواری' if site_language == 'fa' else 'Difficulty' }}
+            </label>
+
+            <select id="difficulty" name="difficulty" required>
+                <option value="">
+                    {{ 'سطح دشواری را انتخاب کنید' if site_language == 'fa' else 'Select difficulty' }}
+                </option>
+
+                <option value="easy"
+                    {% if request.form.get('difficulty', question_data.difficulty if question_data else '') == 'easy' %}selected{% endif %}>
+                    {{ 'آسان' if site_language == 'fa' else 'Easy' }}
+                </option>
+
+                <option value="medium"
+                    {% if request.form.get('difficulty', question_data.difficulty if question_data else '') == 'medium' %}selected{% endif %}>
+                    {{ 'متوسط' if site_language == 'fa' else 'Medium' }}
+                </option>
+
+                <option value="hard"
+                    {% if request.form.get('difficulty', question_data.difficulty if question_data else '') == 'hard' %}selected{% endif %}>
+                    {{ 'سخت' if site_language == 'fa' else 'Hard' }}
+                </option>
+            </select>
+        </div>
+
+        <button class="save-button" type="submit">
+            {% if is_edit %}
+                {{ 'ذخیره تغییرات' if site_language == 'fa' else 'Save Changes' }}
+            {% else %}
+                {{ 'ذخیره سؤال' if site_language == 'fa' else 'Save Question' }}
+            {% endif %}
+        </button>
+
+        <a href="{{ url_for('teacher_question_bank') }}"
+            class="cancel-button">
+            {{ 'انصراف' if site_language == 'fa' else 'Cancel' }}
+        </a>
+
+    </form>
+
+    <a class="back-link" href="{{ url_for('teacher_dashboard') }}">
+        {% if site_language == 'fa' %}
+            → بازگشت به داشبورد
+        {% else %}
+            ← Back to Dashboard
+        {% endif %}
+    </a>
+
+</section>
+
+<script>
+    const languageSelect = document.getElementById("language");
+    const questionTypeSelect = document.getElementById("question_type");
+
+    const sections = {
+        multiple_choice: document.getElementById("multiple-choice-section"),
+        true_false: document.getElementById("true-false-section"),
+        fill_blank: document.getElementById("fill-blank-section")
+    };
+
+    function updateQuestionType() {
+        const selectedType = questionTypeSelect.value;
+
+        Object.entries(sections).forEach(([type, section]) => {
+            const isVisible = type === selectedType;
+
+            section.hidden = !isVisible;
+
+            section.querySelectorAll("input, select").forEach(field => {
+                field.disabled = !isVisible;
+                field.required = isVisible &&
+                    field.dataset.required === "true";
+            });
+        });
+    }
+
+    function updateTextDirection() {
+        const direction = languageSelect.value === "fa" ? "rtl" : "ltr";
+
+        document.getElementById("question").dir = direction;
+
+        document.querySelectorAll(
+            'input[name^="option"], input[name="blank_answer"]'
+        ).forEach(input => {
+            input.dir = direction;
+        });
+    }
+
+    questionTypeSelect.addEventListener("change", updateQuestionType);
+    languageSelect.addEventListener("change", updateTextDirection);
+
+    updateQuestionType();
+    updateTextDirection();
+</script>
+{% endblock %}
