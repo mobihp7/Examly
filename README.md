@@ -64,7 +64,7 @@ online_exam/
 1. Clone the repository:
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/mobihp7/Examly.git
 ```
 
 2. Navigate to the project directory:
